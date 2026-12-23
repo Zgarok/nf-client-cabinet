@@ -1573,7 +1573,27 @@ function apiSend(){
  const el=document.getElementById('dlin'),text=el?.value.trim()
  if(text&&S.dl&&!S.dl.typing)dlAsk(text)
 }
-async function dlAsk(text){
+function chatFailure(code){
+ const setup='<a href="https://github.com/Zgarok/nf-client-cabinet/tree/HEAD/canon#chat" target="_blank" rel="noopener noreferrer">Как запустить</a>'
+ const balance='<a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener noreferrer">Проверить баланс API</a>'
+ const offline='Нет связи с сервером на этом компьютере. На Mac откройте start-mac.command, введите ключ в Терминале и нажмите «Повторить» здесь. '+setup+'. Если сервер уже запущен, проверьте доступ браузера к локальной сети.'
+ const errors={
+  400:'Сервер не смог прочитать запрос. Проверьте подключённые строки.',
+  401:'OpenAI не принял ключ. Перезапустите сервер с действующим ключом.',
+  403:'Проверьте доступ проекта к модели и разрешения ключа API.',
+  409:'Заново выберите строки этого файла.',
+  413:'Слишком большой запрос. Оставьте до 1000 строк и сократите длинные названия.',
+  429:'Слишком много запросов. Подождите минуту и нажмите «Повторить».',
+  502:'Сервер доступен, но не получил корректный ответ от OpenAI.',
+  503:'Сервер запущен без ключа. Остановите его (Ctrl+C) и запустите с ключом OpenAI. '+setup+'.',
+  504:'Время ожидания ответа истекло. Попробуйте ещё раз.',
+  quota:'Закончился доступный бюджет OpenAI API. '+balance+'.',
+  network:'Локальный сервер запущен, но не смог соединиться с OpenAI. Проверьте подключение к интернету.',
+  offline
+ }
+ return Object.hasOwn(errors,code)?errors[code]:'Не удалось обработать ответ. Попробуйте ещё раз.'
+}
+async function dlAsk(text,retry=false){
  const d=S.dl,c=d.c,b=B[c],snapshot=JSON.stringify(b)
  if(!consent.has(b.src)){
   const accepted=confirm('Передать в OpenAI название показателя, названия строк ('+sourceRows(b.src).length+'), типы отчётов, выбор и последние сообщения? Файл и столбцы сумм не передаются. Проверьте названия и сообщения перед отправкой.')
@@ -1581,7 +1601,7 @@ async function dlAsk(text){
   consent.add(b.src);declined.delete(b.src)
  }
  d.typing=true;d.retry=text
- if(text){d.msgs.push({me:1,html:esc(text)});renderPanel()}
+ if(text&&!retry){d.msgs.push({me:1,html:esc(text)});renderPanel()}
  const history=d.history.slice(-8)
  if(text)history.push({role:'user',text})
  const active=()=>S.ai&&S.dl===d&&S.panel===c&&B[c]===b&&b.src===d.src
@@ -1595,9 +1615,17 @@ async function dlAsk(text){
  indicator:NAME[c],report:REP[c],initial:!text,confirmed:b.st==='ok',current:b.sug&&!text?[]:b.rows,history,
  rows:pool.map(({id,n,t})=>({id,name:n,report:t}))
  }
- const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),body:JSON.stringify(payload)})
- if(!response.ok)throw Error(String(response.status))
- const {message,choices}=await response.json()
+ let response
+ try{
+  response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),body:JSON.stringify(payload)})
+ }catch(err){throw Error(err.name==='TimeoutError'?'504':'offline')}
+ const result=await response.json().catch(()=>null)
+ if(!response.ok){
+  const kind=result?.error
+  throw Error(['quota','network'].includes(kind)?kind:String(response.status))
+ }
+ if(typeof result?.message!=='string'||!Array.isArray(result.choices))throw Error('502')
+ const {message,choices}=result
  if(!active())return
  if(JSON.stringify(b)!==snapshot){dlSay('Выбор изменился во время ответа. Сохранил ваши правки.',['Повторить','Выберу сам']);return}
  const ids=choices.map(x=>x.id)
@@ -1616,8 +1644,7 @@ async function dlAsk(text){
  dlSay(esc(message),chips,ids)
  }catch(e){
  if(!active())return
- const errors={409:'Заново выберите строки этого файла.',413:'Слишком много строк для одного запроса. Оставьте в файле до 1000 строк.',401:'OpenAI отклонил ключ. Перезапустите сервер с действующим ключом.',503:'На сервере не задан OPENAI_API_KEY.',429:'Лимит запросов или квота OpenAI. Попробуйте позже.',502:'Не удалось получить корректный ответ OpenAI.'}
- dlSay((errors[e.message]||'Нет связи с локальным сервером ИИ. <a href="https://github.com/Zgarok/nf-client-cabinet/tree/HEAD/canon" target="_blank" rel="noopener">Как подключить</a>')+' Выбор сохранён.',['Повторить','Выберу сам'])
+ dlSay(chatFailure(e.message)+' Выбор сохранён.',['Повторить','Выберу сам'])
  }finally{
  d.typing=false
  if(active()){renderPanel();renderMain();if(text)document.getElementById('dlin')?.focus()}
@@ -1638,7 +1665,7 @@ function dlNorm(r){const out=[];r.forEach(id=>{const R=ROWS[id];if(out.includes(
 function dlDone(chips){const b=B[S.dl.c],n=b.rows.length;b.sug=false;b.st=n?'draft':'';
  if(!n){dlSay('Убрал все строки — в показателе сейчас пусто. Напишите, какую строку взять.',['Выберу сам']);return;}
  dlSay(`Взял ${n} ${plural(n,'строку','строки','строк')}: ${qn(b.rows)}. За ${MF[CM%12]} ${YR(CM)} получается ${fmt(sumRows(b.rows)[CM])}. Подтвердить?`,chips||['Подтвердить','Выберу сам']);}
-function dlChip(t){if(t==='Повторить'){if(!S.dl.typing){dlAsk(S.dl.retry);renderPanel()}return;}if(t==='Подтвердить'||t==='Да, так'){S.dl.msgs.push({me:1,html:t});confirmTry();return;}
+function dlChip(t){if(t==='Повторить'){if(!S.dl.typing){dlAsk(S.dl.retry,true);renderPanel()}return;}if(t==='Подтвердить'||t==='Да, так'){S.dl.msgs.push({me:1,html:t});confirmTry();return;}
  if(t==='Да, подтянуть'||t==='Нет, только сумму'){const c=S.dl.c,a=artInit(c);S.dl.msgs.push({me:1,html:t});
   if(t==='Нет, только сумму'){a.on=false;confirmTry();return;}
   a.on=true;const ch=artRows(c).filter(id=>a.nm[id]!==ROWS[id].n).length;

@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import http from 'node:http'
-let handler,choices=[],request,resolveRequest
+let handler,choices=[],request,resolveRequest,failure
 http.createServer=f=>{handler=f;return {on(){return this},listen(){}}}
 async function call(path,body,origin='https://zgarok.github.io'){
  let status,output
@@ -11,8 +11,11 @@ async function call(path,body,origin='https://zgarok.github.io'){
 }
 process.env.OPENAI_API_KEY='mock'
 global.fetch=async (url,options)=>{
+ if(failure==='offline')throw new TypeError('Connection refused')
  if(!url.startsWith('https://api.openai.com'))return call(new URL(url).pathname,options.body)
  assert.equal(options.headers.Authorization,'Bearer mock')
+ if(failure==='quota')return Response.json({error:{code:'insufficient_quota'}},{status:429})
+ if(failure==='auth')return Response.json({error:{message:'do not echo this'}},{status:401})
  if(url.includes('/models/'))return Response.json({})
  request=JSON.parse(JSON.parse(options.body).input)
  if(resolveRequest)await new Promise(r=>resolveRequest=r)
@@ -102,6 +105,13 @@ w.removeSrc(second.id)
 assert.equal(w.canon().V[c].at(-2),1234.56)
 assert.equal((await call('/api/check','{}','https://invalid.example')).status,403)
 assert.equal((await call('/api/check','{}')).status,200)
+let health,opts={}
+await handler({method:'GET',url:'/status',headers:{}},{writeHead(n){assert.equal(n,200)},end(v){health=v}})
+assert.match(health,/Ключ введён/)
+assert.doesNotMatch(health,/mock/)
+await handler({method:'OPTIONS',url:'/api/chat',headers:{origin:'https://zgarok.github.io','access-control-request-private-network':'true'}},{setHeader(k,v){opts[k]=v},writeHead(s){assert.equal(s,204)},end(){}})
+assert.equal(opts['Access-Control-Allow-Origin'],'https://zgarok.github.io')
+assert.equal(opts['Access-Control-Allow-Private-Network'],'true')
 const choice=id=>({id,selected:true,reason:'test'})
 choices=[choice(fine)]
 allowAI=true;w.openInd('PL.FINE');w.aiOn(true)
@@ -110,6 +120,20 @@ assert.deepEqual(B['PL.FINE'].rows,[fine])
 assert.equal(B['PL.FINE'].st,'draft')
 assert(!/78901|secret.csv|Аренда/.test(JSON.stringify(request)))
 assert(S.dl.msgs[0].html.includes('&lt;'))
+for(const [kind,hint] of [['offline',/start-mac.command/],['auth',/не принял ключ/],['quota',/Проверить баланс API/]]){
+ failure=kind
+ await w.dlAsk('сообщение '+kind)
+ assert.match(S.dl.msgs.at(-1).html,hint)
+ assert.doesNotMatch(S.dl.msgs.at(-1).html,/do not echo this/)
+ assert.deepEqual(B['PL.FINE'].rows,[fine])
+}
+failure=null
+const beforeRetry=S.dl.msgs.filter(m=>m.me).length
+w.dlChip('Повторить')
+await new Promise(r=>setImmediate(r))
+assert.equal(S.dl.msgs.filter(m=>m.me).length,beforeRetry)
+assert.equal(request.history.at(-1).text,'сообщение quota')
+assert.deepEqual(B['PL.FINE'].rows,[fine])
 choices=[choice('unknown')]
 await w.dlAsk('добавь ещё')
 assert.deepEqual(B['PL.FINE'].rows,[fine])

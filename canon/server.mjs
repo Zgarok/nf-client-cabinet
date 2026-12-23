@@ -78,6 +78,12 @@ async function downloadSheet(value,res,send){
 let calls=[],busy=false
 http.createServer(async(req,res)=>{
  const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
+ if(req.method==='GET'&&req.url==='/status'){
+  res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+  return res.end('Канон · локальный сервер запущен.\n'+(apiKey?
+   'Ключ введён. Вернитесь в Канон и нажмите «Повторить». Доступ к OpenAI проверяется при запросе.':
+   'Ключ не введён. Остановите сервер (Ctrl+C) и запустите его с ключом для чата.'))
+ }
  if(req.method==='GET'&&req.url==='/'){if(!html){res.writeHead(302,{Location:page});return res.end()}res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html)}
  if(html&&req.method==='GET'&&req.url==='/client.html'){
   const client=new URL('./client.html',import.meta.url)
@@ -89,7 +95,10 @@ http.createServer(async(req,res)=>{
  res.setHeader('Access-Control-Allow-Origin',req.headers.origin)
  res.setHeader('Access-Control-Allow-Headers','Content-Type')
  res.setHeader('Access-Control-Allow-Methods','POST')
- if(req.method==='OPTIONS')return send(204,{})
+ if(req.method==='OPTIONS'){
+  if(req.headers['access-control-request-private-network']==='true')res.setHeader('Access-Control-Allow-Private-Network','true')
+  res.writeHead(204);return res.end()
+ }
  if(req.method!=='POST'||req.headers['content-type']!=='application/json')return send(400,{})
  if(req.url==='/api/sheets'){
   let data=''
@@ -124,7 +133,12 @@ http.createServer(async(req,res)=>{
  input:JSON.stringify({indicator,report,rows,current,history,confirmed,initial}),
  text:{format:{type:'json_schema',name:'mapping',strict:true,schema}}
  })})
- if(!response.ok)return send(response.status===429?429:response.status===401?401:502,{})
+ if(!response.ok){
+  const code=(await response.json().catch(()=>null))?.error?.code
+  if(response.status===429&&['insufficient_quota','credit_balance_exhausted','billing_hard_limit_reached'].includes(code))return send(429,{error:'quota'})
+  if(response.status===403||response.status===404)return send(403,{error:'access'})
+  return send(response.status===429?429:response.status===401?401:502,{error:'upstream'})
+ }
  const data=await response.json()
  if(data.status!=='completed')throw Error()
  const result=JSON.parse(data.output.flatMap(o=>o.content||[]).find(o=>o.type==='output_text').text)
@@ -134,7 +148,14 @@ http.createServer(async(req,res)=>{
  seen.add(x.id)
  }
  send(200,{...result,model:data.model||model,usage:data.usage})
- }catch{send(502,{})}finally{busy=false}
+ }catch(err){
+  if(err.name==='TimeoutError')return send(504,{})
+  send(502,{error:err.cause?.code?'network':'response'})
+ }finally{busy=false}
  }catch{send(400,{})}
 }).on('error',e=>{console.error(e.code==='EADDRINUSE'?'Порт 8787 уже занят. Остановите предыдущий сервер.':e.message);process.exitCode=1})
-.listen(8787,'127.0.0.1',()=>console.log('Сервер запущен. Откройте '+(html?'http://127.0.0.1:8787':page)+'. Для остановки нажмите Ctrl+C.'))
+.listen(8787,'127.0.0.1',()=>{
+ console.log('Сервер Канона запущен. '+(apiKey?'В открытом чате нажмите «Повторить».':'Сервер работает без ключа, чат недоступен.'))
+ console.log('Открыть Канон в новой вкладке — '+(html?'http://127.0.0.1:8787':page))
+ console.log('Проверить сервер — http://127.0.0.1:8787/status\nДля остановки нажмите Ctrl+C.')
+})
