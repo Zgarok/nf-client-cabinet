@@ -518,7 +518,7 @@ const SheetReader=(()=>{
   return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s)&&Number.isFinite(+s)?+s:null
  }
  function date(v,base1904){
-  const s=String(v??'').trim().toLowerCase().replace(/\s+/g,' ')
+  const s=String(v??'').trim().toLowerCase().replace(/\s+/g,' ').replace(/^(?:план|факт|actual|plan)[: ]+| (?:план|факт|actual|plan)$/gi,'')
   const make=(m,y)=>m>=1&&m<=12?{m:+m,y:y?(+y<100?2000+ +y:+y):0}:null
   let a
   if(typeof v==='number'&&!Number.isInteger(v))return null
@@ -546,10 +546,11 @@ const SheetReader=(()=>{
    const dates=row.map(v=>date(v,sh.base1904)).filter(Boolean)
    const di=row.findIndex(v=>/^(дата|месяц|период|date)(\s|$)/i.test(String(v).trim()))
    const vi=row.findIndex(v=>/^(сумм|факт|значен|amount|value)/i.test(String(v).trim()))
-   const li=row.findIndex(v=>/^(стать|назван|наимен|показател|категор|item|category)/i.test(String(v).trim()))
+   const li=row.findIndex(v=>/^(стать|назван|наимен|показател|категор|операци|описани|item|category)/i.test(String(v).trim()))
    if(di>=0&&vi>=0&&di!==vi&&li>=0&&best<90){best=90;h=i;mode='long';label=li;period=di;val=vi;return}
    const numeric=row.filter(v=>number(v)!=null).length
    const textDates=row.filter(v=>typeof v==='string'&&number(v)==null&&date(v,sh.base1904)).length
+   if(mode==='long')return
    const score=dates.reduce((s,d)=>s+(d.y?5:1),0)+textDates*6-Math.max(0,numeric-dates.length)*3+(li>=0?7:0)-(i/100)
    if(li>=0&&vi>=0&&!dates.length&&best<15){mode='single';best=15;label=li;h=i;val=vi;return}
    if(score>best&&dates.length){
@@ -807,7 +808,7 @@ function setOption(field,value){
  const sh=sheetNow(),cfg=sh.config
  cfg[field]=typeof cfg[field]==='number'?Number(value):value
  sh.result=SheetReader.parse(sh,cfg)
- if(!sh.result.rows.length)sh.on=false;else if(!sh.hidden)sh.on=true
+ if(!sh.result.rows.length)sh.on=false;else if(!sh.hidden&&!sh.excluded)sh.on=true
  page=0;preview()
 }
 function finishImport(){
@@ -857,7 +858,7 @@ function preview(){
  ${item.error?'<div class="parse-warn">'+esc(item.error)+'</div>':`<div class="preview"><div class="sheets">${sheets}</div>${content}</div>`}
  <div class="p-foot"><span class="desc">Выбрано файлов: ${enabled.length} из ${batch.length} · строк: ${count}. Показатели останутся пустыми.</span><span class="sp"></span><button class="btn btn-neutral" onclick="cancelFiles()">Отмена</button><button class="btn btn-primary" ${count?'':'disabled'} onclick="finishImport()">Подключить</button></div>`)
 }
-function batchToggle(i,on){batch[atFile].sheets[i].on=on;atSheet=i;page=0;preview()}
+function batchToggle(i,on){batch[atFile].sheets[i].on=on;batch[atFile].sheets[i].excluded=!on;atSheet=i;page=0;preview()}
 function stepPreview(d){page+=d;preview()}
 function cancelFiles(){batch=[];modal().close()}
 function manageFiles(){
@@ -957,7 +958,7 @@ function unConf(m){delete S.conf[m];render();}
 function doConf(){const {V}=canon(),CK=checks(V),left=ALL.length-cnt(b=>b.st==='ok')-cnt(b=>b.st==='na');
  const ms=S.cfm==='all'?readyMs(CK,left):[S.cfm];const d=new Date(),at=`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')} ${d.toTimeString().slice(0,5)}`;
  ms.forEach(m=>{const snap={};Object.keys(V).forEach(c=>{if(V[c])snap[c]=V[c][m];});S.conf[m]={at,snap,by:ME};});
- S.cfm=null;S.cfmMsg=null;void(ms.length===1?`${MF[ms[0]%12][0].toUpperCase()+MF[ms[0]%12].slice(1)} ${YR(ms[0])} подтверждён.`:`Подтверждено месяцев: ${ms.length}.`);render();}
+ S.cfm=null;S.cfmMsg=null;void(ms.length===1?`${MF[monthAt(ms[0])][0].toUpperCase()+MF[monthAt(ms[0])].slice(1)} ${YR(ms[0])} подтверждён.`:`Подтверждено месяцев: ${ms.length}.`);render();}
 // Значение для показа: у подтверждённого месяца — зафиксированное
 function shown(c,v,m){const k=S.conf[m];if(k)return c in k.snap?k.snap[c]:null;return v?v[m]:null;}
 function changed(m,V){const k=S.conf[m];if(!k)return false;return Object.keys(k.snap).some(c=>V[c]&&k.snap[c]!=null&&V[c][m]!=null&&Math.abs(V[c][m]-k.snap[c])>=1);}
@@ -1066,7 +1067,7 @@ async function dlAsk(text){
  d.inspect={payload}
  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),body:JSON.stringify(payload)})
  d.inspect.status=response.status;d.inspect.duration=Math.round(performance.now()-started)
- if(!response.ok)throw Error(String(response.status))
+ if(!response.ok){d.inspect.answer=await response.json().catch(()=>({}));throw Error(String(response.status))}
  d.inspect.answer=await response.json()
  const {message,choices}=d.inspect.answer
  if(!active())return
@@ -1087,7 +1088,7 @@ async function dlAsk(text){
  dlSay(esc(message),chips,ids)
  }catch(e){
  if(!active())return
- const errors={409:'В выборе остались строки с другого листа. Выберите «Все листы».',413:'Слишком много строк для одного запроса. Выберите один лист или уменьшите файл до 1000 строк.',401:'OpenAI отклонил ключ. Проверьте OPENAI_API_KEY на сервере.',503:'На сервере не задан OPENAI_API_KEY.',429:'Лимит запросов или квота OpenAI. Попробуйте позже.',502:'Не удалось получить корректный ответ OpenAI.'}
+ const errors={409:'В выборе остались строки с другого листа. Выберите «Все листы».',413:'Слишком много строк для одного запроса. Выберите один лист или уменьшите файл до 1000 строк.',401:'OpenAI отклонил ключ. Перезапустите сервер с действующим ключом.',503:'На сервере не задан OPENAI_API_KEY.',429:'Лимит запросов или квота OpenAI. Попробуйте позже.',502:'Не удалось получить корректный ответ OpenAI.'}
  dlSay((errors[e.message]||'Нет связи с сервером ИИ. <button class="btn btn-neutral sm" onclick="setupAI()">Как подключить</button>')+' Выбор сохранён.',['Повторить','Выберу сам'])
  }finally{
  d.typing=false
@@ -1115,7 +1116,7 @@ function dlComposer(){return `<div class="dl-in"><textarea id="dlin" maxlength="
 function dlRes(btn){const b=B[S.dl.c],sel=b.rows.map(id=>ROWS[id]);
  if(!sel.length)return `<div class="dl-res"><div class="lbl">Так войдёт в канон</div><div class="desc">Пока ни одной строки. Отметьте строки слева или напишите, какую взять.</div></div>`;
  return `<div class="dl-res"><div class="lbl">Так войдёт в канон</div><ul>${sel.map(R=>`<li><span>${esc(R.n)}<span class="desc">${esc(R.sheet)}${R.parent?' › '+esc(ROWS[R.parent].n):''}</span></span><span class="num">${fmt(R.v[CM])}</span></li>`).join('')}</ul>
-  <div class="dl-sum"><span class="desc">${MF[CM%12][0].toUpperCase()+MF[CM%12].slice(1)} ${YR(CM)}</span><b class="num">${fmt(sumRows(b.rows)[CM])}</b></div>${btn}</div>`;}
+  <div class="dl-sum"><span class="desc">${MF[monthAt(CM)][0].toUpperCase()+MF[monthAt(CM)].slice(1)} ${YR(CM)}</span><b class="num">${fmt(sumRows(b.rows)[CM])}</b></div>${btn}</div>`;}
 
 
 const AITG=()=>`<label class="aitg ${S.ai?'on':''}" title="В OpenAI отправятся названия строк и переписка. Суммы рассчитываются в браузере."><input type="checkbox" ${S.ai?'checked':''} onchange="aiOn(this.checked)"><span class="sw" aria-hidden="true"></span>Чат с ИИ</label>`;
