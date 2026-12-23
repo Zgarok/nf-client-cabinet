@@ -20,24 +20,44 @@ global.fetch=async (url,options)=>{
 }
 await import(new URL('./server.mjs',import.meta.url))
 const elems={}
-const element=id=>elems[id]??={style:{},setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},focus(){}}
-const doc={createElement:element,addEventListener(){},getElementById:element,querySelector:s=>element(s.slice(1))}
+const element=id=>elems[id]??={style:{},dataset:{},setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},focus(){}}
+const doc={createElement:element,addEventListener(){},getElementById:element,querySelectorAll:()=>[],querySelector:s=>['.rtw','#fhead','.cn-side','#client iframe'].includes(s)?null:element(s.slice(1))}
 const src=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('</script>')[0]
+let allowAI=false
 const w={addEventListener(){},scrollTo(){}}
-Function('document','window','location','addEventListener','confirm',src.replace('Object.assign(window,{S,','Object.assign(window,{SheetReader,canon,MON:()=>MON,B,ROWS,dlAsk,sourceRows,S,'))(doc,w,{hostname:'zgarok.github.io'},()=>{},()=>true)
+Function('document','window','location','addEventListener','confirm',src.replace('Object.assign(window,{S,','Object.assign(window,{sheetRef,ALL,TABS,ITEMS,SheetReader,canon,MON:()=>MON,B,ROWS,dlAsk,sourceRows,S,'))(doc,w,{hostname:'zgarok.github.io'},()=>{},()=>allowAI)
 const {S,SheetReader,B,ROWS}=w
 assert.equal(S.srcs.length,0)
-assert.equal(Object.keys(ROWS).length,0)
+assert.equal(Object.values(ROWS).filter(r=>r.src).length,0)
 assert.match(element('main').innerHTML,/Канон пока не настроен/)
 w.goResult()
 assert.match(element('main').innerHTML,/Выручка/)
-w.openInd('PL.REV')
+assert.equal(w.ALL.length,48)
+assert.deepEqual(w.TABS.map(([k])=>[k,w.ITEMS(k).length]),[['cf',9],['pl',19],['bs',20]])
+assert(w.ALL.every(k=>!B[k].src&&!B[k].rows.length&&!B[k].st))
+assert.match(element('main').innerHTML,/Найти показатель/)
+assert.match(element('main').innerHTML,/Операционные поступления/)
+w.openMP()
+assert.match(element('main').innerHTML,/Выбор периода/)
+w.ppPick(19);w.ppApply()
+assert.match(element('main').innerHTML,/Август 2026/)
+w.mGo(20)
+assert.match(element('main').innerHTML,/Сентябрь 2026/)
+S.fq='Операционные поступления';w.render()
+assert.doesNotMatch(element('main').innerHTML,/Выручка/)
+S.fq='';w.render()
+w.openInd('CF.OP.IN')
+assert.match(element('drawer').innerHTML,/Ссылка на Google-таблицу/)
+assert.doesNotMatch(element('drawer').innerHTML,/value="https:/)
+assert.equal(w.sheetRef('https://docs.google.com/spreadsheets/d/TEST_document_123456/edit#gid=42').url,'https://docs.google.com/spreadsheets/d/TEST_document_123456/export?format=xlsx')
+assert.equal(w.sheetRef('https://docs.google.com/spreadsheets/d/e/TEST_document_123456/pubhtml?gid=42&single=true').url,'https://docs.google.com/spreadsheets/d/e/TEST_document_123456/pub?output=csv&gid=42')
+assert.throws(()=>w.sheetRef('https://example.org/spreadsheets/d/TEST_document_123456/edit'))
 for(const tab of ['Google Таблица','Финтабло','Excel'])assert(element('drawer').innerHTML.includes(tab))
 w.sourceType('xl')
 assert.match(element('drawer').innerHTML,/Выберите файл/)
 w.closeP()
 if(process.argv.includes('--ui-only')){
- console.log('PASS: original empty state, blank table, source selector, Excel field')
+ console.log('PASS: empty state, 48 indicators in original order, search, months, Google Sheets link field, Excel field')
  process.exit(0)
 }
 async function attach(f){
@@ -63,28 +83,28 @@ assert.match(element('drawer').innerHTML,/&lt;img/)
 await attach(b)
 w.closeP()
 assert.equal(S.srcs.length,2)
-assert.deepEqual(w.MON(),['Ноя 2025','Янв 2026','Фев 2026'])
+assert.deepEqual(w.MON().slice(-4),['Ноя 2025','Дек 2025','Янв 2026','Фев 2026'])
 assert.equal(Object.values(B).filter(b=>b.rows.length).length,0)
 const [first,second]=S.srcs
 const [sales,fine]=first.ids
-assert.equal(ROWS[sales].v[1],1234.56)
-assert.equal(ROWS[fine].v[2],-35.1)
-assert.equal(ROWS[fine].v[1],0)
+assert.equal(ROWS[sales].v.at(-2),1234.56)
+assert.equal(ROWS[fine].v.at(-1),-35.1)
+assert.equal(ROWS[fine].v.at(-2),0)
 const c='PL.REV'
 w.openInd(c);w.pickSrc(first.id)
 assert.match(element('drawer').innerHTML,/Продажи/)
 assert.doesNotMatch(element('drawer').innerHTML,/Аренда/)
 w.toggleRow(sales);w.confirmP()
-assert.equal(w.canon().V[c][2],78901)
+assert.equal(w.canon().V[c].at(-1),78901)
 w.selRow(c);w.openInd(c);w.pickSrc(second.id);w.closeP()
 assert.deepEqual(B[c].rows,[sales])
 w.removeSrc(second.id)
-assert.equal(w.canon().V[c][0],1234.56)
+assert.equal(w.canon().V[c].at(-2),1234.56)
 assert.equal((await call('/api/check','{}','https://invalid.example')).status,403)
 assert.equal((await call('/api/check','{}')).status,200)
 const choice=id=>({id,selected:true,reason:'test'})
 choices=[choice(fine)]
-w.openInd('PL.FINE');w.aiOn(true)
+allowAI=true;w.openInd('PL.FINE');w.aiOn(true)
 await new Promise(r=>setImmediate(r))
 assert.deepEqual(B['PL.FINE'].rows,[fine])
 assert.equal(B['PL.FINE'].st,'draft')
@@ -103,7 +123,7 @@ await pending
 assert.deepEqual(B['PL.FINE'].rows,[])
 w.closeP()
 w.removeSrc(first.id)
-assert.equal(Object.keys(ROWS).length,0)
+assert.equal(Object.values(ROWS).filter(r=>r.src).length,0)
 assert.equal(B[c].st,'')
 if(process.argv[2]){
  const sample=new File([fs.readFileSync(process.argv[2])],'book.xlsx')
