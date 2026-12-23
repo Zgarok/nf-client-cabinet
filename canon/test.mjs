@@ -1,51 +1,101 @@
-const addEventListener=()=>{}
+// Exercises the real importer, UI state and API handler without network, keys or paid calls.
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import http from 'node:http'
-let handler
-http.createServer=f=>{handler=f;return {listen(){}}}
-async function originalFetch(url,options){
-let status,body
-await handler({method:'POST',url:'/api/chat',headers:{origin:options.headers.Origin,'content-type':'application/json'},setEncoding(){},async *[Symbol.asyncIterator](){yield options.body}},{setHeader(){},writeHead(s){status=s},end(b){body=b}})
-return new Response(body,{status})
+let handler,choices=[],request,resolveRequest
+http.createServer=f=>{handler=f;return {on(){return this},listen(){}}}
+async function call(path,body,origin='https://zgarok.github.io'){
+ let status,output
+ await handler({method:'POST',url:path,headers:{origin,'content-type':'application/json'},setEncoding(){},async *[Symbol.asyncIterator](){yield body}},{setHeader(){},writeHead(s){status=s},end(b){output=b}})
+ return new Response(output,{status})
 }
 process.env.OPENAI_API_KEY='mock'
-let choices,request
 global.fetch=async (url,options)=>{
- if(!url.startsWith('https://api.openai.com'))return originalFetch('http://127.0.0.1:8787/api/chat',{...options,headers:{...options.headers,Origin:'https://zgarok.github.io'}})
+ if(!url.startsWith('https://api.openai.com'))return call(new URL(url).pathname,options.body)
+ assert.equal(options.headers.Authorization,'Bearer mock')
+ if(url.includes('/models/'))return Response.json({})
  request=JSON.parse(JSON.parse(options.body).input)
+ if(resolveRequest)await new Promise(r=>resolveRequest=r)
  return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({message:'<b>Ответ</b>',choices})}]}]})
 }
 await import(new URL('./server.mjs',import.meta.url))
-const window={addEventListener(){}},location={hostname:'zgarok.github.io'},document={createElement(){return {setAttribute(){}}},addEventListener(){},getElementById(){},querySelector(){return {}}}
+const elems={}
+const element=id=>elems[id]??={style:{},setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},focus(){}}
+const doc={createElement:element,addEventListener(){},getElementById:element,querySelector:s=>element(s.slice(1))}
 const src=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('</script>')[0]
-new Function(src)
-eval(src.slice(0,src.lastIndexOf('render();'))+'Object.assign(window,{B,ROWS,demoSrc,dlAsk,dlStart,applySrc,renderPanel});renderMain=()=>{};renderPanel=()=>{};}')
-const {S,B,ROWS,demoSrc,dlAsk,dlStart,applySrc}=window
-const group=Object.values(ROWS).find(r=>r.ai&&r.kids.length&&B[r.ai])
-const c=group.ai
-S.ai=true;S.panel=c;applySrc(c,demoSrc().id)
+const w={addEventListener(){},scrollTo(){}}
+Function('document','window','location','addEventListener','confirm',src.replace('Object.assign(window,{S,','Object.assign(window,{SheetReader,canon,MON:()=>MON,B,ROWS,dlAsk,scopedRows,sourceRows,S,'))(doc,w,{hostname:'zgarok.github.io'},()=>{},()=>true)
+const {S,SheetReader,B,ROWS}=w
+assert.equal(S.srcs.length,0)
+assert.equal(Object.keys(ROWS).length,0)
+assert.match(element('main').innerHTML,/Выбрать файлы/)
+w.goResult()
+assert.match(element('main').innerHTML,/Выручка/)
+w.openInd('PL.REV');assert.match(element('drawer').innerHTML,/Выбрать файлы/);w.closeP()
+const file=(s,n='test.csv')=>new File([s],n)
+const a=file('Статья;Январь 2026;Февраль 2026\nПродажи;"1 234,56";78901\nПени;0;(35,1)\n<img src=x>;12;4','secret.csv')
+const b=file('Дата,Статья,Сумма\n2025-11-01,Аренда,80\n2026-02-25,Платёж,951')
+const test=(await SheetReader.load(b))[0]
+assert.equal(test.config.mode,'long')
+assert.equal(test.result.rows.length,2)
+assert.equal(test.result.keys[0],2025*12+10)
+const pf=(await SheetReader.load(file('Статья;Янв 2026;Янв 2026;Фев 2026;Фев 2026\n;План;Факт;План;Факт\nПродажи;10;12;20;22')))[0]
+assert.deepEqual(Object.values(pf.result.rows[0].values),[12,22])
+assert.deepEqual(Object.values(SheetReader.parse(pf,{...pf.config,variant:'plan'}).rows[0].values),[10,20])
+await w.readFiles([a,b])
+assert.match(element('modal').innerHTML,/&lt;img/)
+w.showFile(1);w.finishImport()
+assert.equal(S.srcs.length,2)
+assert.deepEqual(w.MON(),['Ноя 2025','Янв 2026','Фев 2026'])
+assert.equal(Object.values(B).filter(b=>b.rows.length).length,0)
+const [first,second]=S.srcs
+const [sales,fine]=first.ids
+assert.equal(ROWS[sales].v[1],1234.56)
+assert.equal(ROWS[fine].v[2],-35.1)
+assert.equal(ROWS[fine].v[1],0)
+const c='PL.REV'
+w.openInd(c)
+assert.match(element('drawer').innerHTML,/Продажи/)
+assert.doesNotMatch(element('drawer').innerHTML,/Аренда/)
+w.toggleRow(sales);w.confirmP()
+assert.equal(w.canon().V[c][2],78901)
+w.selRow(c);w.changeMonth(1);w.openInd(c);w.pickSrc(second.id);w.closeP()
+assert.deepEqual(B[c].rows,[sales])
+w.removeSrc(second.id)
+assert.equal(w.canon().V[c][0],1234.56)
+assert.equal((await call('/api/check','{}','https://invalid.example')).status,403)
+await w.probe();assert.match(element('check-api').textContent,/доступна/)
 const choice=id=>({id,selected:true,reason:'test'})
-choices=[choice(group.kids[0])]
-dlStart(c)
-while(S.dl.typing)await new Promise(r=>setTimeout(r,20))
-assert.deepEqual(B[c].rows,[group.kids[0]])
-assert(!JSON.stringify(request).includes('"v":'))
+choices=[choice(fine)]
+w.openInd('PL.FINE');w.aiOn(true)
+await new Promise(r=>setImmediate(r))
+assert.deepEqual(B['PL.FINE'].rows,[fine])
+assert.equal(B['PL.FINE'].st,'draft')
+assert(!/78901|secret.csv|Аренда/.test(JSON.stringify(request)))
 assert(S.dl.msgs[0].html.includes('&lt;'))
 choices=[choice('unknown')]
-await dlAsk('ещё')
-assert.deepEqual(B[c].rows,[group.kids[0]])
-choices=[choice(group.id),choice(group.kids[1])]
-await dlAsk('ещё')
-assert.deepEqual(B[c].rows,[group.kids[0]])
-choices=[choice(group.id)]
-const pending=dlAsk('группа')
-B[c].rows=[]
+await w.dlAsk('добавь ещё')
+assert.deepEqual(B['PL.FINE'].rows,[fine])
+choices=[choice(sales)]
+resolveRequest=true
+const pending=w.dlAsk('только продажи')
+w.toggleRow(fine)
+await new Promise(r=>setImmediate(r))
+resolveRequest();resolveRequest=null
 await pending
-assert.deepEqual(B[c].rows,[])
-await dlAsk('группа')
-assert.deepEqual(B[c].rows,[group.id])
-assert.equal(B[c].st,'draft')
-window.renderPanel()
-console.log('PASS',request.rows.length)
-process.exit()
+assert.deepEqual(B['PL.FINE'].rows,[])
+w.closeP()
+w.removeSrc(first.id)
+assert.equal(Object.keys(ROWS).length,0)
+assert.equal(B[c].st,'')
+if(process.argv[2]){
+ const sample=new File([fs.readFileSync(process.argv[2])],'book.xlsx')
+ const sheets=await SheetReader.load(sample)
+ await w.readFiles([sample]);w.finishImport()
+ assert.equal(S.srcs.length,1)
+ console.log('Workbook:',sheets.filter(s=>s.on).map(s=>[s.result.rows.length,s.result.keys.length]))
+ w.openInd(c);w.setScope('0')
+ assert.equal(w.scopedRows(S.srcs[0].id).length,sheets.find(s=>s.on).result.rows.length)
+ w.toggleRow(S.srcs[0].ids[0]);w.confirmP()
+}
+console.log('PASS: import, periods, preview, manual mapping, source isolation, model check, mocked chat, stale responses')
