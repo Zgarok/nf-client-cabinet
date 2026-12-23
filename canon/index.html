@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Канон клиента · Подключение файлов</title>
+<title>Канон: показатель → источник</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -309,6 +309,11 @@ td.bad{color:var(--red-text)!important;background:var(--red-bg)!important}td.bad
 .rchips{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:600px){.rt thead tr:first-child th:first-child,.rt td:first-child{min-width:150px;max-width:170px}}
 
+#demo{position:fixed;left:16px;bottom:72px;z-index:5}
+.demo-fab{height:32px;padding:0 12px;border-radius:100px;border:1px dashed var(--accent-border);background:#fff;color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;box-shadow:var(--shadow-dropdown);font-family:inherit}
+.demo-p{background:#fff;border:1px dashed var(--accent-border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;width:280px;box-shadow:var(--shadow-dropdown)}
+.demo-p .btn{justify-content:flex-start;white-space:normal;height:auto;min-height:32px;text-align:left;padding-top:6px;padding-bottom:6px}.demo-h{display:flex;align-items:center;gap:8px}.demo-h .desc{flex:1}
+
 /* ===== v2.2: канон клиента за один месяц ===== */
 .cn-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
 .cn-h h1{display:flex;align-items:baseline;gap:12px;margin:0}.cn-pct{font-size:15px;font-weight:500;color:var(--amber-text)}.cn-pct.ok{color:var(--green-text)}
@@ -350,56 +355,12 @@ td.bad{color:var(--red-text)!important;background:var(--red-bg)!important}td.bad
 .cn-kv{border:1px solid var(--border);border-radius:10px;margin-bottom:12px}.cn-kv>div{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;font-size:13px;border-top:1px solid var(--border)}.cn-kv>div:first-child{border-top:0}.cn-kv>div>span:first-child{color:var(--text-2);flex:none}.cn-kv>div>span:last-child{text-align:right;color:var(--text-1)}
 .cn-sl{font-size:14px;font-weight:500;margin:16px 0 8px;color:var(--text-heading)}
 .cn-li{border:1px solid var(--border);border-radius:10px}.cn-li>div{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;font-size:13px;border-top:1px solid var(--border)}.cn-li>div:first-child{border-top:0}.cn-li .num{color:var(--text-1)}.cn-li .dt{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:middle;background:var(--border-str)}.cn-li .dt.ok{background:var(--green)}.cn-li .dt.mn{background:var(--amber)}
-.empty-st{margin:clamp(28px,8vh,92px) auto;max-width:620px}
-.empty-st .sub{max-width:480px;line-height:1.55;margin-bottom:8px}
-.drop{width:100%;padding:30px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1.5px dashed var(--border-str);border-radius:16px;font-size:14px}
-.drop.over,.drop:hover{background:#f8f9ff;border-color:var(--accent-border)}
-.drop .btn svg{width:18px;height:18px}
-.empty-st .desc{font-size:13px}
-.file-body{display:flex;flex-direction:column;gap:16px;overflow:auto;padding:20px 24px;font-size:14px}
-.file-body p,.file-body ol{margin:0}.file-body ol{padding-left:20px}.file-body code{background:var(--surface-2);border-radius:8px;padding:12px}
-.file-body a,.dl-log a{color:var(--accent)}
-dialog{border:none;border-radius:20px;padding:0;width:min(1140px,96vw);color:var(--text-1);max-height:92vh;box-shadow:0 12px 64px #0f172a24}
-dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0f172a55}dialog.compact{width:min(560px,96vw)}
-dialog .p-head{justify-content:space-between;flex:none}dialog .p-foot{flex:none}
-.preview{display:grid;grid-template-columns:220px minmax(0,1fr);overflow:auto;min-height:180px;border-top:1px solid var(--border)}
-.sheets{padding:12px;border-right:1px solid var(--border);overflow:auto}
-.pick-sheet{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:10px}
-.pick-sheet.active{background:var(--accent-bg);color:var(--accent)}
-.pick-sheet .cb{flex:none;margin-top:2px}
-.pick-sheet button{border:0;background:none;text-align:left;cursor:pointer;flex:1;padding:0;overflow-wrap:anywhere;line-height:20px;color:inherit}
-.pick-sheet .desc{display:block}
-.inspect{padding:16px 20px;overflow:auto;font-size:14px}
-.file-tab,.sheet-title,.source-row,.params{display:flex;align-items:center;gap:10px}
-.file-tab{padding:12px 24px;overflow:auto;flex:none}.file-tab button{flex:none;max-width:350px;overflow:hidden}
-.sheet-title,.source-row{justify-content:space-between;margin-bottom:10px;overflow-wrap:anywhere}
-.source-row button{flex:none}.source-row{border-bottom:1px solid var(--border);padding-bottom:12px}
-.params{flex-wrap:wrap;margin:12px 0}.params label{flex:1 1 124px;font-size:12px;color:var(--text-2)}
-.params input,.params select,.period{display:block;width:100%;color:var(--text-1);border:1px solid var(--border-str);border-radius:8px;height:36px;font-size:13px;background:#fff;padding:0 8px;margin-top:4px}
-.period{width:auto;max-width:100%;margin:0}
-.sheet-title h3{overflow-wrap:anywhere}
-.parse-warn{padding:10px 14px;border-radius:10px;background:var(--amber-bg);color:var(--amber-text);font-size:13px;margin:10px 0}
-.grid-reader{max-height:36vh;overflow:auto;border:1px solid var(--border);border-radius:12px}
-.grid-reader table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%;width:max-content}
-.grid-reader td,.grid-reader th{padding:8px 12px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--border);background:white;text-align:left}
-.grid-reader th{background:var(--surface);position:sticky;top:0;z-index:2}
-.grid-reader td.num{text-align:right}.grid-reader tr>*:nth-child(2){position:sticky;left:0;box-shadow:1px 0 var(--border)}
-.inspect summary{cursor:pointer;color:var(--accent);margin-bottom:10px;font-size:13px}.inspect details{margin-bottom:12px}
-.cn-act,.cn-h,.top{flex-wrap:wrap}.cn-act{align-items:center}.p-body .period{max-width:240px}
-.cn-h .sub{display:flex;align-items:center;gap:10px}
-.source-scope{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.btn:disabled{opacity:.5;cursor:default}
-@media(max-width:760px){.preview{display:block}.sheets{max-height:140px;border-bottom:1px solid var(--border)}.inspect{overflow:visible}.top{gap:8px}.pill{display:none}.p-foot{flex-wrap:wrap}.cn-t{overflow:auto}.cn-t table{min-width:700px}.file-tab{padding:10px}.grid-reader tr>*:nth-child(2){max-width:160px}.psec{grid-template-columns:1fr}}
-
 .cn-side .sf{padding:12px 20px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--surface);padding:12px;border-radius:8px}summary{cursor:pointer} .p-body .list{overscroll-behavior:contain}</style></head><body>
+</style></head><body>
 <header class="top">
  <div class="logo">НФ</div>
-
- <div class="who"><b>Канон клиента</b><span class="desc">Данные хранятся до перезагрузки вкладки</span></div>
+ <div class="who"><b>Карточка сделки · Демо</b><span class="desc">Канон клиента · ОПиУ, ДДС и Баланс</span></div>
  <div class="sp"></div>
- <button class="btn btn-ghost sm" onclick="setupAI()" id="ai-status">Настроить OpenAI</button>
- <button class="btn btn-neutral sm" onclick="manageFiles()">Источники</button>
  <div class="pill"><i class="dot warn" id="pillDot"></i><span id="pillText">Источник не подключён</span></div>
 </header>
 <div class="layout">
@@ -407,9 +368,6 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background
  <main class="main" id="main"></main>
 </div>
 <div id="drawer"></div><div id="toast"></div>
-
-<input type="file" id="uploads" multiple hidden accept=".xlsx,.xlsm,.csv,.tsv" onchange="readFiles(this.files);this.value=''">
-<dialog id="modal"></dialog>
 <script>
 {
 // Local file reader. Nothing here issues network requests or executes formulas.
@@ -671,7 +629,8 @@ Object.assign(DEP,{'BS.CA':CA,'BS.ASSETS':['BS.NCA'].concat(CA),'BS.LIAB':LI});
 DEP['BS.EQ.CYR']=DEP['BS.ASSETS'].concat(LI,['BS.EQ.CAP','BS.EQ.RE','BS.EQ.OTH']);DEP['BS.EQ']=DEP['BS.EQ.CYR'];
 
 
-const ROWS={},SRCT={xl:{n:'Файл'}},REPN={pl:'ОПиУ',bs:'Баланс',cf:'ДДС',other:'Другой отчёт'}
+const SRCT={gs:{n:'Google Таблица',d:'мастер-таблица, ОПиУ или любая другая'},ft:{n:'Финтабло',d:'через MCP'},xl:{n:'Excel',d:'файл .xlsx'}};
+const ROWS={},REPN={pl:'ОПиУ',bs:'Баланс',cf:'ДДС',other:'Другой отчёт'}
 const S={view:'empty',per:[0,20],cmp:false,pa:[3,5],pb:[15,17],setupOnce:false,upd:null,tab:'pl',ctab:'pl',srcs:[],adding:false,addType:'gs',checking:false,panel:null,q:'',all:false,saved:null,out:{},flash:null,toast:null};
 const B={};ALL.forEach(c=>B[c]={rows:[],st:'',src:null});
 // v2: детализация, ручные правки, новый клиент
@@ -728,21 +687,70 @@ function rebuild(prefer){
   for(const [i] of entries)delete obj[i]
   for(const [i,v] of entries)obj[index.get(old[i])]=v
  }
- MON=keys.map(dateLabel);L=keys.length-1;CM=index.get(prefer)??index.get(old[CM])??L
+ MON=keys.map(dateLabel);L=keys.length-1;CM=index.get(prefer)??L
  for(const r of Object.values(ROWS)){
   r.v=[]
   for(const [k,v] of Object.entries(r.values))r.v[index.get(+k)]=v
  }
- S.cfm=null;S.dl=null;S.ai=false;S.scope='';S.q=''
+ S.cfm=null;S.dl=null;S.ai=false;S.q=''
 }
-function applySrc(c,id){B[c]={...emptyBinding(),src:id};S.last=id;S.q='';S.scope='';S.dl=null;S.ai=false}
+// The existing Excel field holds a File until the user presses «Подключить».
+let excelFile=null,readVersion=0
+function clearFile(){
+ readVersion++;excelFile=null;S.xlName=null;S.checking=false;S.fileError=''
+}
+function chooseFile(file){
+ if(!file)return
+ clearFile();excelFile=file;S.xlName=file.name;renderPanel()
+}
+function sourceType(type){clearFile();S.addType=type;renderPanel()}
+function startAdding(show){clearFile();S.adding=show;renderPanel()}
+async function connectSrc(){
+ if(S.checking||!S.panel)return
+ if(S.addType!=='xl'){
+  S.fileError='В этой версии подключаются файлы. Выберите Excel.'
+  renderPanel();return
+ }
+ const file=excelFile,c=S.panel,version=++readVersion
+ if(!file)return
+ S.checking=true;S.fileError='';renderPanel()
+ try{
+  const sheets=await SheetReader.load(file)
+  if(version!==readVersion||c!==S.panel)return
+  const src=addSource({name:file.name,sheets})
+  if(!src){
+   const recalc=sheets.some(s=>!s.hidden&&s.missing)
+   throw Error(recalc?'У формул нет сохранённых значений. Пересчитайте книгу и сохраните её в Excel.':'В видимых листах не нашлись статьи с суммами. Проверьте заголовки и даты в файле.')
+  }
+  rebuild()
+  pickSrc(src.id)
+ }catch(e){
+  if(version===readVersion&&c===S.panel){
+   S.checking=false;S.fileError=e.message||'Не удалось прочитать файл.';renderPanel()
+  }
+ }
+}
+// Only suggest an unambiguous exact match. A suggestion never confirms a binding.
+function matchingRows(c,id){
+ const normalized=v=>v.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]/g,'')
+ const term=normalized(NAME[c]||'')
+ if(!term)return []
+ const matches=sourceRows(id).filter(r=>(r.t===REP[c]||r.t==='other')&&normalized(r.n)===term)
+ return matches.length===1?[matches[0].id]:[]
+}
+function applySrc(c,id){
+ const rows=matchingRows(c,id)
+ B[c]={src:id,rows,st:rows.length?'draft':'',sug:!!rows.length}
+ S.last=id;S.q='';S.pick=false;S.dl=null;S.ai=false
+}
 function pickSrc(id){
+ clearFile()
  const c=S.panel
  if(B[c].src!==id)applySrc(c,id)
- S.rm=null;renderPanel()
+ S.adding=false;S.rm=null;S.note=null;render()
 }
 function removeSrc(id){
- const src=SRC(id)
+ clearFile();const src=SRC(id)
  if(!src)return
  for(const [c,b] of Object.entries(B)){
   if(b.src===id)B[c]=emptyBinding()
@@ -751,7 +759,11 @@ function removeSrc(id){
  src.ids.forEach(id=>delete ROWS[id])
  S.srcs=S.srcs.filter(x=>x!==src);S.rm=null;S.last=S.srcs.at(-1)?.id
  if(S.original?.src===id)S.original=null
- rebuild();render()
+ rebuild()
+ if(S.panel&&!B[S.panel].src&&S.last)applySrc(S.panel,S.last)
+ S.adding=!S.srcs.length
+ S.note='Источник отключён.'
+ render()
 }
 function addSource(item){
  const chosen=item.sheets.filter(s=>s.on&&s.result.rows.length)
@@ -768,128 +780,7 @@ function addSource(item){
  S.srcs.push(src);S.last=id;S.upd=src.at
  return src
 }
-function changeMonth(i){CM=+i;S.cfm=null;render()}
-function monthSelect(){return '<select class="period" aria-label="Месяц канона" onchange="changeMonth(this.value)">'+MON.map((m,i)=>'<option value="'+i+'" '+(CM===i?'selected':'')+'>'+m+'</option>').join('')+'</select>'}
-function resetSession(){
- if(confirm('Удалить все загруженные файлы, привязки и правки из этой вкладки?'))location.reload()
-}
-const chooseButton=(label='Добавить файлы')=>`<button class="btn btn-primary" onclick="document.getElementById('uploads').click()">${IC.plus}${label}</button>`
-function dropBox(){return `<div class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');readFiles(event.dataTransfer.files)">
- ${chooseButton('Выбрать файлы')}<div>или перетащите их сюда</div><span class="desc">XLSX, XLSM, CSV, TSV · до 20 МБ каждый</span></div>`}
-const modal=()=>document.getElementById('modal')
-let batch=[],atFile=0,atSheet=0,page=0,loading=false
-const sheetNow=()=>batch[atFile]?.sheets[atSheet]
-function openDialog(content,small=false){
- const dialog=modal();dialog.className=small?'compact':''
- dialog.innerHTML=content
- if(!dialog.open)dialog.showModal()
-}
-async function readFiles(files){
- if(!files.length||loading)return
- loading=true
- const list=Array.from(files)
- batch=[];atFile=atSheet=page=0
- try{
-  for(const file of list){
-   openDialog('<div class="p-head">Читаю '+esc(file.name)+'…</div>',true)
-   const item={name:file.name,sheets:[]}
-   try{item.sheets=await SheetReader.load(file)}
-   catch(e){item.error=e.message||'Не удалось прочитать файл.'}
-   batch.push(item)
-  }
-  showFile(0)
- }finally{loading=false}
-}
-function showFile(i){
- atFile=+i;atSheet=Math.max(0,batch[i].sheets.findIndex(s=>s.on));page=0;preview()
-}
-function setSheet(i){atSheet=i;page=0;preview()}
-function setOption(field,value){
- const sh=sheetNow(),cfg=sh.config
- cfg[field]=typeof cfg[field]==='number'?Number(value):value
- sh.result=SheetReader.parse(sh,cfg)
- if(!sh.result.rows.length)sh.on=false;else if(!sh.hidden&&!sh.excluded)sh.on=true
- page=0;preview()
-}
-function finishImport(){
- const added=batch.map(addSource).filter(Boolean)
- if(!added.length)return
- const first=added[0]
- batch=[];modal().close()
- const last=added.reduce((v,s)=>Math.max(v,s.keys.at(-1)),0)
- rebuild(last)
- if(S.panel)applySrc(S.panel,first.id)
- else S.last=first.id
- S.view='result';S.setupOnce=true;render()
-}
-function preview(){
- const item=batch[atFile],sh=sheetNow(),cfg=sh?.config
- const enabled=batch.filter(f=>f.sheets.some(s=>s.on&&s.result.rows.length))
- const count=enabled.reduce((n,f)=>n+f.sheets.reduce((k,s)=>k+(s.on?s.result.rows.length:0),0),0)
- const opts=(pairs,val)=>pairs.map(([v,n])=>`<option value="${v}" ${v===val?'selected':''}>${esc(n)}</option>`).join('')
- const select=(label,k,pairs)=>`<label>${label}<select onchange="setOption('${k}',this.value)">${opts(pairs,cfg[k])}</select></label>`
- const sheets=item.sheets.map((s,i)=>`<div class="pick-sheet ${atSheet===i?'active':''}"><input type="checkbox" class="cb" aria-label="Включить лист ${esc(s.name)}" ${s.on?'checked':''} ${!s.result.rows.length?'disabled':''} onchange="batchToggle(${i},this.checked)"><button onclick="setSheet(${i})">${esc(s.name)}<span class="desc">${s.hidden?'Скрытый · ':''}${s.result.rows.length} строк</span></button></div>`).join('')
- let content=''
- if(sh){
-  const {keys:ks,rows,warnings,cols}=sh.result
-  const head=sh.grid[cfg.h]||[]
-  const width=sh.grid.reduce((m,r)=>Math.max(m,r.length),0)
-  const columns=Array.from({length:width},(_,i)=>[i,SheetReader.title(i)+(head[i]!=null?' · '+String(head[i]).slice(0,32):'')])
-  const config=`<div class="params">
-   ${select('Отчёт','report',[...TABS,['other','Другой']])}
-   ${select('Формат','mode',[['wide','Месяцы в столбцах'],['long','Даты в строках'],['single','Один месяц']])}
-   <label>Строка заголовка<input type="number" min="1" max="${sh.grid.length}" value="${cfg.h+1}" onchange="setOption('h',Math.max(0,Number(this.value)-1))"></label>
-   ${select('Название статьи','label',columns)}
-   ${cfg.mode==='wide'?select('Значения','variant',[['fact','Факт'],['plan','План']]):select('Сумма','val',columns)}
-   ${cfg.mode==='long'?select('Дата','period',columns):cfg.mode==='single'?select('Месяц','month',MN.map((n,i)=>[i+1,n])):''}
-   <label>${cfg.mode==='single'?'Год':'Начальный год'}<input type="number" min="1900" max="2100" value="${cfg.year}" onchange="setOption('year',Math.max(1900,Math.min(2100,+this.value)))"></label>
-   </div>`
-  const subset=rows.slice(page*40,page*40+40),shown=ks.slice().reverse()
-  const raw=sh.grid.slice(0,Math.min(100,sh.grid.length)).map((r,i)=>`<tr><td>${i+1}</td>${Array.from({length:Math.min(width,16)},(_,j)=>'<td>'+esc(String(r[j]??'').slice(0,120))+'</td>').join('')}</tr>`).join('')
-  content=`<div class="inspect"><div class="sheet-title"><h3>${esc(sh.name)}</h3><span class="desc">${ks.length?dateLabel(ks[0])+' — '+dateLabel(ks.at(-1))+' · '+ks.length+' мес.':''}</span></div>
-   ${config}
-   <details><summary>Исходные ячейки · первые 100 строк и 16 столбцов</summary><div class="grid-reader"><table><thead><tr><th>№</th>${columns.slice(0,16).map(([i])=>'<th>'+SheetReader.title(i)+'</th>').join('')}</tr></thead><tbody>${raw}</tbody></table></div></details>
-   ${warnings.length?'<div class="parse-warn">'+warnings.map(esc).join(' ')+'</div>':''}
-   ${rows.length?`<div class="sheet-title"><b>Распознано строк · ${rows.length}</b><div class="row"><button class="btn btn-neutral sm" ${page?'':'disabled'} onclick="stepPreview(-1)">←</button><span class="desc">${page*40+1}–${page*40+subset.length}</span><button class="btn btn-neutral sm" ${(page+1)*40>=rows.length?'disabled':''} onclick="stepPreview(1)">→</button></div></div>
-   <div class="grid-reader"><table><thead><tr><th>№</th><th>Статья</th>${shown.map(k=>'<th>'+dateLabel(k)+(cols.has(k)?' · '+SheetReader.title(cols.get(k)):'')+'</th>').join('')}</tr></thead><tbody>${subset.map(r=>'<tr><td>'+r.r+'</td><td>'+esc(r.n)+'</td>'+shown.map(k=>'<td class="num">'+fmt(r.values[k])+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`:''}</div>`
- }
- openDialog(`<div class="p-head"><h3>Проверка файлов</h3><button class="x" aria-label="Закрыть" onclick="cancelFiles()">×</button></div>
- <div class="file-tab">${batch.map((f,i)=>`<button class="btn sm ${i===atFile?'btn-secondary':'btn-neutral'}" onclick="showFile(${i})">${esc(f.name)}${f.error?' · ошибка':enabled.includes(f)?' ✓':''}</button>`).join('')}</div>
- ${item.error?'<div class="parse-warn">'+esc(item.error)+'</div>':`<div class="preview"><div class="sheets">${sheets}</div>${content}</div>`}
- <div class="p-foot"><span class="desc">Выбрано файлов: ${enabled.length} из ${batch.length} · строк: ${count}. Показатели останутся пустыми.</span><span class="sp"></span><button class="btn btn-neutral" onclick="cancelFiles()">Отмена</button><button class="btn btn-primary" ${count?'':'disabled'} onclick="finishImport()">Подключить</button></div>`)
-}
-function batchToggle(i,on){batch[atFile].sheets[i].on=on;batch[atFile].sheets[i].excluded=!on;atSheet=i;page=0;preview()}
-function stepPreview(d){page+=d;preview()}
-function cancelFiles(){batch=[];modal().close()}
-function manageFiles(){
- openDialog(`<div class="p-head"><h3>Источники</h3><button class="x" aria-label="Закрыть" onclick="cancelFiles()">×</button></div><div class="file-body">${S.srcs.map(s=>`<div class="source-row"><div><b>${esc(s.name)}</b><div class="desc">${esc(s.names.join(' · '))} · ${s.ids.length} строк · ${dateLabel(s.keys[0])} — ${dateLabel(s.keys.at(-1))}</div></div><button class="btn btn-neutral sm" onclick="disconnect('${s.id}')">Отключить</button></div>`).join('')}${dropBox()}<span class="desc">Файлы хранятся в этой вкладке до перезагрузки. Новый файл не заменяет предыдущий.</span></div>`,true)
-}
-function disconnect(id){
- if(!confirm('Отключить файл и убрать его привязки к показателям?'))return
- removeSrc(id);manageFiles()
-}
 const route=path=>location.hostname==='zgarok.github.io'?'http://127.0.0.1:8787'+path:path
-function setupAI(){
- openDialog(`<div class="p-head"><h3>Подключение OpenAI</h3><button class="x" aria-label="Закрыть" onclick="cancelFiles()">×</button></div>
- <div class="file-body"><div>Файлы можно проверять без ключа. Для предложений ИИ запустите сервер на своём компьютере.</div>
- <ol><li><a href="server.mjs" download>Скачайте server.mjs</a> и откройте Терминал на Mac с Node.js 22+.</li>
- <li>Запустите команду, если файл в «Загрузках».</li></ol><code>node ~/Downloads/server.mjs</code>
- <p>Вставьте <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">ключ OpenAI API</a> в Терминал и нажмите Enter. Ввод скрыт. Оставьте окно открытым до конца проверки.</p>
- <div class="desc">Ключ остаётся на компьютере. Проверка запрашивает доступ к модели без передачи строк. Запросы чата расходуют средства API.</div>
- <div class="row"><button class="btn btn-primary" onclick="probe()">Проверить подключение</button><span role="status" id="check-api"></span></div></div>`,true)
-}
-async function probe(){
- const el=$('#check-api')
- el.textContent='Проверяю…'
- try{
-  const res=await fetch(route('/api/check'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(12000)})
-  if(!res.ok)throw Error(String(res.status))
-  const {model}=await res.json()
-  el.textContent='Модель доступна · '+model
-  $('#ai-status').textContent='OpenAI · '+model
- }catch(e){el.textContent=({401:'Ключ отклонён',403:'Нет доступа к модели',404:'Модель не найдена',429:'Лимит запросов',503:'Ключ не задан',502:'Сервер не получил ответ от OpenAI'})[e.message]||'Нет связи с локальным сервером. Разрешите браузеру доступ к локальной сети.'}
-}
-
 function badge(c){return {ok:'<span class="badge b-positive">Подключён</span>',na:'<span class="badge b-neutral">Не ведётся</span>'}[B[c].st]||'<span class="badge b-warning">Не подключён</span>';}
 // Источник — пиктограммой; подробности (что за файл, где он, какие листы) — во всплывающей подсказке
 const SIC={xl:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 7.25V4.5A1.5 1.5 0 0 1 9.75 3h9a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5h-9a1.5 1.5 0 0 1-1.5-1.5v-2.75"/><path d="M13.25 8.25h6.75m-6.75 4h6.75m-6.75 4h6.75"/><rect x="2.75" y="7.25" width="10.5" height="9.5" rx="1.25"/><path d="m6.3 9.9 3.4 4.2m0-4.2-3.4 4.2"/></svg>',gs:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 2.75h7.25l4.75 4.75v12A1.75 1.75 0 0 1 16.75 21.25H6.5a1.75 1.75 0 0 1-1.75-1.75v-15A1.75 1.75 0 0 1 6.5 2.75Z"/><path d="M13.5 3v3.75a1 1 0 0 0 1 1h3.75"/><rect x="7.75" y="10.5" width="7.75" height="7.25" rx=".7"/><path d="M7.9 14.1h7.45m-3.75-3.45v6.95"/></svg>',ft:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 8.75v6.5m-1.1-5.2h2.2a1.95 1.95 0 0 1 0 3.9H7.9a1.95 1.95 0 0 1 0-3.9ZM13.6 9.5h4.5m-2.25 0v5.25"/></svg>'};
@@ -916,15 +807,15 @@ function canon(){const V={},part={};const g=c=>V[c]||null;
  return {V,part};}
 
 function nextOpen(after){const i=ALL.indexOf(after);const seq=ALL.slice(i+1).concat(ALL.slice(0,i+1));return seq.find(c=>!done(c));}
-function openInd(c){S.original=structuredClone(B[c]);S.ai=false;S.scope='';S.pick=false;S.dl=null;S.panel=c;S.q='';S.all=false;S.rm=null;S.note=null;S.rechecked=null;S.adding=!S.srcs.length;S.tab=REP[c];S.toast=null;
+function openInd(c){clearFile();S.original=structuredClone(B[c]);S.ai=false;S.pick=false;S.dl=null;S.panel=c;S.q='';S.all=false;S.rm=null;S.note=null;S.rechecked=null;S.adding=!S.srcs.length;S.tab=REP[c];S.toast=null;
  if(!B[c].src&&S.srcs.length)applySrc(c,(SRC(S.last)||S.srcs[0]).id);render();}
-function closeP(){const c=S.panel;if(S.original)B[c]=S.original;S.original=null;if(c&&isDet(c)&&B[c]&&B[c].st!=='ok'){DET[PAR(c)]=(DET[PAR(c)]||[]).filter(x=>x!==c);delete B[c];}S.panel=null;S.dl=null;render();}
+function closeP(){clearFile();const c=S.panel;if(S.original)B[c]=S.original;S.original=null;if(c&&isDet(c)&&B[c]&&B[c].st!=='ok'){DET[PAR(c)]=(DET[PAR(c)]||[]).filter(x=>x!==c);delete B[c];}S.panel=null;S.dl=null;render();}
 function toggleRow(id){const b=B[S.panel];let r=b.rows.slice();const R=ROWS[id];
  if(r.includes(id))r=r.filter(x=>x!==id);else{r.push(id);
   if(R.kids.length)r=r.filter(x=>!R.kids.includes(x));if(R.parent)r=r.filter(x=>x!==R.parent);}
  b.rows=r;b.sug=false;b.st=r.length?'draft':'';renderPanel();renderMain();}
 // После подтверждения — назад в таблицу: строка подсвечивается, внизу подсказка со следующим показателем
-function confirmP(){if(S.ai&&S.dl?.typing)return;const c=S.panel;B[c].st='ok';if(isDet(c)&&!(NAME[c]||'').trim())NAME[c]=B[c].rows.length?ROWS[B[c].rows[0]].n:'Статья';S.saved=null;S.original=null;S.panel=null;S.flash=c;S.toast={c,n:nextOpen(c)};render();
+function confirmP(){clearFile();if(S.ai&&S.dl?.typing)return;const c=S.panel;B[c].st='ok';if(isDet(c)&&!(NAME[c]||'').trim())NAME[c]=B[c].rows.length?ROWS[B[c].rows[0]].n:'Статья';S.saved=null;S.original=null;S.panel=null;S.flash=c;S.toast={c,n:nextOpen(c)};render();
  const tr=document.getElementById('r-'+c.replace(/\./g,'_'));if(tr)tr.scrollIntoView({block:'center',behavior:'smooth'});
  clearTimeout(S.ft);S.ft=setTimeout(()=>{S.flash=null;renderMain();},1800);}
 function setNa(c,on){const b=B[c];B[c]=on?{rows:[],st:'na',src:null,prev:b}:(b.prev||{rows:[],st:'',src:null});S.saved=null;S.toast=null;renderMain();}
@@ -936,12 +827,9 @@ const IC={
  eyeOff:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="m2 2 20 20"/></svg>'};
 const ib=(cls,ic,lbl,fn)=>`<button class="ib ${cls}" title="${lbl}" aria-label="${lbl}" onclick="event.stopPropagation();${fn}">${ic}</button>`;
 function vEmpty(){return `<div class="empty-st"><div class="es-ic" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></div>
-
- <h1>Соберите канон из своих файлов</h1>
- <p class="sub">Загрузите ОПиУ, ДДС или Баланс. Проверьте, как распознались листы, статьи и месяцы, затем выберите строки для каждого показателя.</p>
- ${dropBox()}
- <button class="btn btn-ghost" onclick="goResult()">Открыть пустой канон</button>
- <span class="desc">Файлы читаются в браузере. Для разбора ключ OpenAI не нужен.</span></div>`;}
+ <h1>Канон пока не настроен</h1>
+ <p class="sub">Канон — это ОПиУ, ДДС и Баланс клиента в едином виде. Собирайте его постепенно: подключайте показатели к источникам по мере появления данных, недостающие цифры вводите вручную.</p>
+ <button class="btn btn-primary" onclick="goResult()">Начать собирать</button></div>`;}
 function goResult(){S.view='result';S.panel=null;render()}
 const MF=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
 const CHV='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.22676 8.23259C4.5291 7.92247 5.01929 7.92247 5.32163 8.23259L12 15.0828L18.6784 8.23259C18.9807 7.92247 19.4709 7.92247 19.7732 8.23259C20.0756 8.54271 20.0756 9.04552 19.7732 9.35564L12.5474 16.7674C12.2451 17.0775 11.7549 17.0775 11.4526 16.7674L4.22676 9.35564C3.92441 9.04552 3.92441 8.54271 4.22676 8.23259Z" fill="currentColor"/></svg>';
@@ -1001,9 +889,8 @@ function vCanon1(){const m=KM(),cf=S.conf[m],{V}=canon(),ok=cnt(b=>b.st==='ok'),
    const src=b.st==='ok'?tags(c):b.st==='na'?'':`<button class="cn-lnk" onclick="event.stopPropagation();openInd('${c}')">Подключить</button>`;
    return `<tr class="cr ${L_==='na'?'off':''} ${S.sel===c?'sel':''} ${S.flash===c?'flash':''}" id="${id}" tabindex="0" onclick="selRow('${c}')" onkeydown="if(event.key==='Enter')selRow('${c}')"><td>${esc(n)}${CHEV(c)}</td><td class="src">${src}</td><td class="st">${lbadge(c)}</td>${cellV(c)}</tr>`+detRows1(c,m);}).join(''));}).join('');
  const ML=MF[monthAt(m)][0].toUpperCase()+MF[monthAt(m)].slice(1)+' '+YR(m);
- const head=`<div class="cn-h"><div><h1>Канон клиента <span class="cn-pct ${left?'':'ok'}">${pct}% разобрано</span></h1><div class="sub">${monthSelect()} <span>${S.srcs.length?'Выберите показатель и подключите строки':'Нет подключённых файлов'}</span></div></div>
-
-  <div class="cn-act"><button class="btn btn-ghost sm" onclick="resetSession()">Начать заново</button>${chooseButton()}
+ const head=`<div class="cn-h"><div><h1>Канон клиента <span class="cn-pct ${left?'':'ok'}">${pct}% разобрано</span></h1><div class="sub">${ML} · ${S.m0===m?'первый месяц клиента':'последний месяц в источнике'}</div></div>
+  <div class="cn-act"><div class="cn-upd"><button class="btn btn-neutral sm" onclick="S.upd=new Date().toTimeString().slice(0,5);render()">${I('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>')}Обновить данные</button><span class="desc">Обновлено ${S.upd?'сегодня в '+S.upd:'—'}</span></div>
   ${cf?`<div class="cn-cf">${I('<path d="M20 6 9 17l-5-5"/>')}<span><b>Подтверждён</b> · ${esc(cf.by)}, ${cf.at}</span><button class="btn btn-ghost sm" onclick="unConf(${m})">Отменить</button></div>`
    :`<button class="btn btn-primary" onclick="S.cfm=${m};render()">Подтвердить ${MF[monthAt(m)]}</button>`}</div></div>`;
  return `${head}${S.cfm!=null&&!cf?cfmHTML([],left):''}${kp}<div class="cn-grid ${S.sel?'side':''}"><div class="cn-t"><table><thead><tr><th>Показатель</th><th>Источник</th><th>Готовность</th><th class="r">${ML}, ₽</th></tr></thead><tbody>${rows}</tbody></table></div>${S.sel?sideHTML(S.sel,V,m,val):''}</div>
@@ -1034,6 +921,45 @@ function sideHTML(c,V,m,val){const cf=S.conf[m],isT=!!TOT[c],b=B[c],dash='—';
   ${rows?`<div class="cn-sl">Строки источника</div><div class="cn-li">${rows}</div>`:L_==='left'?'<p class="desc">Источник не подключён. Подключите его или введите цифру вручную — канон можно собирать постепенно.</p>':''}</div>
   <div class="sf">${btns}</div></aside>`;}
 
+// Isolated demo, only started by the original «Демо» menu.
+function demoReset(){
+ if((S.srcs.length||Object.keys(S.ovr).length||Object.keys(S.conf).length)&&!confirm('Сбросить текущие источники и правки в этой вкладке?'))return false
+ clearFile();clearTimeout(S.ft)
+ for(const id of Object.keys(ROWS))delete ROWS[id]
+ for(const k of Object.keys(DET))delete DET[k]
+ for(const c of Object.keys(B))if(isDet(c)){delete B[c];delete REP[c];delete NAME[c]}
+ for(const c of ALL)B[c]=emptyBinding()
+ Object.assign(S,{panel:null,sel:null,view:'empty',srcs:[],ovr:{},conf:{},shut:{},exp:{},ed:null,last:null,original:null,flash:null,upd:null,demoMsg:'Всё сброшено.'})
+ rebuild();render();return true
+}
+function demoFill(rest,onlyPL=false){
+ if(!demoReset())return
+ const month=2026*12+8
+ const sheets=TABS.filter(([t])=>!onlyPL||t==='pl').map(([t,name])=>{
+  const rows=ITEMS(t).filter((_,i)=>i%3!==2).map((c,i)=>({n:NAME[c],r:i+2,t,sheet:name,values:{[month]:(i+1)*10000}}))
+  return {name,on:true,result:{rows,keys:[month]}}
+ })
+ const src=addSource({name:'Демо',sheets});src.type='gs'
+ rebuild()
+ let count=0
+ for(const c of ALL){
+  const rows=matchingRows(c,src.id)
+  if(rows.length){B[c]={rows,src:src.id,st:'ok',sug:true};count++}
+  else if(rest)B[c].st='na'
+ }
+ S.demoMsg='Подключено по предложениям: '+count+'.';goResult()
+}
+function demoNew(){demoFill(false,true)}
+function renderDemo(){let el=document.getElementById('demo');if(!el){el=document.createElement('div');el.id='demo';document.body.appendChild(el);}
+ el.innerHTML=S.demoOpen?`<div class="demo-p" role="region" aria-label="Демо">
+  <div class="demo-h"><b>Демо</b><span class="desc">только для показа</span><button class="rmx st" aria-label="Свернуть" onclick="S.demoOpen=false;renderDemo()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <button class="btn btn-secondary sm" onclick="demoFill(0)">Заполнить по предложениям</button>
+  <button class="btn btn-secondary sm" onclick="demoFill(1)">Заполнить всё, без предложений — «не ведётся»</button>
+  <button class="btn btn-neutral sm" onclick="goResult()">Открыть итоговую таблицу</button>
+  <button class="btn btn-secondary sm" onclick="demoNew()">Новый клиент: только ОПиУ, только сентябрь 2026</button>
+  <button class="btn btn-ghost sm" onclick="demoReset()">Сбросить к пустому</button>
+  ${S.demoMsg?`<div class="desc">${esc(S.demoMsg)}</div>`:''}</div>`
+  :`<button class="demo-fab" onclick="S.demoOpen=true;renderDemo()">Демо</button>`;}
 const AIAVA='<div class="ai-ava" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/></svg></div>';
 function dlSay(html,chips,cards){S.dl.msgs.push({html,chips:chips||[],cards:cards||null});}
 function dlStart(c){
@@ -1055,7 +981,7 @@ async function dlAsk(text){
  const active=()=>S.ai&&S.dl===d&&S.panel===c&&B[c]===b&&b.src===d.src
  try{
  const endpoint=route('/api/chat')
- const pool=scopedRows(b.src)
+ const pool=sourceRows(b.src)
  if(pool.length>1000)throw Error('413')
  const allowed=new Set(pool.map(r=>r.id))
  if(b.rows.some(id=>!allowed.has(id)))throw Error('409')
@@ -1063,13 +989,9 @@ async function dlAsk(text){
  indicator:NAME[c],report:REP[c],initial:!text,confirmed:b.st==='ok',current:b.sug&&!text?[]:b.rows,history,
  rows:pool.map(({id,n,t,r,sheet})=>({id,name:n,report:t,line:r,sheet:curSheetCode(b.src,sheet)}))
  }
- const started=performance.now()
- d.inspect={payload}
  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),body:JSON.stringify(payload)})
- d.inspect.status=response.status;d.inspect.duration=Math.round(performance.now()-started)
- if(!response.ok){d.inspect.answer=await response.json().catch(()=>({}));throw Error(String(response.status))}
- d.inspect.answer=await response.json()
- const {message,choices}=d.inspect.answer
+ if(!response.ok)throw Error(String(response.status))
+ const {message,choices}=await response.json()
  if(!active())return
  if(JSON.stringify(b)!==snapshot){dlSay('Выбор изменился во время ответа. Сохранил ваши правки.',['Повторить','Выберу сам']);return}
  const ids=choices.map(x=>x.id)
@@ -1088,8 +1010,8 @@ async function dlAsk(text){
  dlSay(esc(message),chips,ids)
  }catch(e){
  if(!active())return
- const errors={409:'В выборе остались строки с другого листа. Выберите «Все листы».',413:'Слишком много строк для одного запроса. Выберите один лист или уменьшите файл до 1000 строк.',401:'OpenAI отклонил ключ. Перезапустите сервер с действующим ключом.',503:'На сервере не задан OPENAI_API_KEY.',429:'Лимит запросов или квота OpenAI. Попробуйте позже.',502:'Не удалось получить корректный ответ OpenAI.'}
- dlSay((errors[e.message]||'Нет связи с сервером ИИ. <button class="btn btn-neutral sm" onclick="setupAI()">Как подключить</button>')+' Выбор сохранён.',['Повторить','Выберу сам'])
+ const errors={409:'Заново выберите строки этого файла.',413:'Слишком много строк для одного запроса. Оставьте в файле до 1000 строк.',401:'OpenAI отклонил ключ. Перезапустите сервер с действующим ключом.',503:'На сервере не задан OPENAI_API_KEY.',429:'Лимит запросов или квота OpenAI. Попробуйте позже.',502:'Не удалось получить корректный ответ OpenAI.'}
+ dlSay((errors[e.message]||'Нет связи с сервером ИИ. <a href="https://github.com/Zgarok/nf-client-cabinet/tree/HEAD/canon" target="_blank" rel="noopener">Как подключить</a>')+' Выбор сохранён.',['Повторить','Выберу сам'])
  }finally{
  d.typing=false
  if(active()){renderPanel();renderMain();if(text)document.getElementById('dlin')?.focus()}
@@ -1101,14 +1023,6 @@ function dlChip(t){if(t==='Повторить'){if(!S.dl.typing){dlAsk(S.dl.retr
 function dlToggle(id){const b=B[S.dl.c],R=ROWS[id];if(R.parent&&b.rows.includes(R.parent)){b.rows=b.rows.filter(x=>x!==R.parent).concat(ROWS[R.parent].kids.filter(k=>k!==id));b.sug=false;b.st='draft';renderPanel();renderMain();return;}toggleRow(id);}
 function dlCard(id){const x=S.dl.cand.find(y=>y.id===id)||{t:'',cls:''},R=ROWS[id],on=B[S.dl.c].rows.includes(id)||(R.parent&&B[S.dl.c].rows.includes(R.parent));
  return `<label class="dl-c ${on?'on':''}"><input type="checkbox" class="cb" ${on?'checked':''} onchange="dlToggle('${id}')"><span class="nm">${esc(R.n)}<span class="where">Лист «${esc(R.sheet)}»${R.parent?` › ${esc(ROWS[R.parent].n)}`:''}${R.r?` · строка ${R.r}`:''}${R.kids.length?` · группа, ${R.kids.length} ${plural(R.kids.length,'строка','строки','строк')}`:''}</span>${x.t?`<span class="why ${x.cls}">${x.t}</span>`:''}</span><span class="num">${fmt(R.v[CM])}</span></label>`;}
-function inspectAI(){
- const info=S.dl?.inspect
- if(!info)return
- openDialog(`<div class="p-head"><h3>Последний запрос к ИИ</h3><button class="x" aria-label="Закрыть" onclick="cancelFiles()">×</button></div>
- <div class="file-body"><div>Строк: ${info.payload.rows.length} · ${info.status?'HTTP '+info.status+' · '+info.duration+' мс':'Ответ не получен'}</div>
- <details open><summary>Ответ</summary><pre>${esc(JSON.stringify(info.answer||null,null,2))}</pre></details>
- <details><summary>Данные запроса</summary><pre>${esc(JSON.stringify(info.payload,null,2))}</pre></details></div>`,true)
-}
 function dlHTML(){const D_=S.dl,last=D_.msgs.length-1;
  const ms=D_.msgs.map((m,i)=>m.me?`<div class="dm me"><div class="bb">${m.html}</div></div>`:`<div class="dm ai">${AIAVA}<div class="dm-b"><div class="bb">${m.html}</div>${m.cards?`<div class="dl-cs">${m.cards.map(dlCard).join('')}</div>`:''}${m.chips.length&&i===last&&!D_.typing?`<div class="dl-ch">${m.chips.map(t=>`<button class="btn btn-neutral sm" onclick="dlChip('${t}')">${t}</button>`).join('')}</div>`:''}</div></div>`).join('');
  return `<div class="dl-card"><div class="dl-log" aria-live="polite">${ms}${D_.typing?'<div class="dl-typ" aria-label="ИИ печатает"><i></i><i></i><i></i></div>':''}</div></div>`;}
@@ -1119,14 +1033,15 @@ function dlRes(btn){const b=B[S.dl.c],sel=b.rows.map(id=>ROWS[id]);
   <div class="dl-sum"><span class="desc">${MF[monthAt(CM)][0].toUpperCase()+MF[monthAt(CM)].slice(1)} ${YR(CM)}</span><b class="num">${fmt(sumRows(b.rows)[CM])}</b></div>${btn}</div>`;}
 
 
-const AITG=()=>`<label class="aitg ${S.ai?'on':''}" title="В OpenAI отправятся названия строк и переписка. Суммы рассчитываются в браузере."><input type="checkbox" ${S.ai?'checked':''} onchange="aiOn(this.checked)"><span class="sw" aria-hidden="true"></span>Чат с ИИ</label>`;
+const AITG=()=>`<label class="aitg ${S.ai?'on':''}" title="ИИ найдёт похожие строки, объяснит выбор и поймёт ответ словами"><input type="checkbox" ${S.ai?'checked':''} onchange="aiOn(this.checked)"><span class="sw" aria-hidden="true"></span>Чат с ИИ</label>`;
 const consent=new Set();
-function aiOn(v){const id=B[S.panel].src+'-'+S.scope
+function aiOn(v){const id=B[S.panel].src
  if(v&&!consent.has(id)){
- const accepted=confirm('Передать в OpenAI названия строк ('+scopedRows(B[S.panel].src).length+'), номера строк и листов, типы отчётов, название показателя, выбор и переписку? Суммы, названия файлов и листов остаются в браузере. Проверьте, нет ли личных данных в названиях и сообщениях.');
+ const accepted=confirm('Передать в OpenAI названия строк ('+sourceRows(B[S.panel].src).length+'), номера строк и листов, типы отчётов, название показателя, выбор и переписку? Суммы, названия файлов и листов остаются в браузере. Проверьте, нет ли личных данных в названиях и сообщениях.');
  if(!accepted){renderPanel();return}consent.add(id)
 }
 S.ai=v;S.pick=false;S.dl=null;renderPanel();renderMain();}
+function curSheetCode(id,sheet){return SRC(id).names.indexOf(sheet)+1}
 function renderPanel(){const el=$('#drawer'),c=S.panel;if(!c){el.innerHTML='';return;}setTimeout(()=>{if(S.ai&&S.dl){const n=S.dl.msgs.length+'|'+S.dl.typing;if(S.dl.seen!==n){S.dl.seen=n;const pb=document.getElementById('pbody');if(pb)pb.scrollTop=pb.scrollHeight;}}},0);
  const b=B[c],t=REP[c],cur=b.src&&SRC(b.src);
  const nm=x=>esc(SRCT[x.type].n)+(x.type!=='ft'?' · '+esc(x.name):'');
@@ -1136,54 +1051,64 @@ function renderPanel(){const el=$('#drawer'),c=S.panel;if(!c){el.innerHTML='';re
   if(S.rm===x.id)return `<div class="srcopt rm"><b>Отключить «${nm(x)}»?</b><span class="desc">${used?`${used} ${plural(used,'показатель станет','показателя станут','показателей станут')} «Не подключён».`:'Ни один показатель его не использует.'}</span><div class="row" style="margin-top:8px"><button class="btn btn-primary sm" style="background:var(--red-text)" onclick="removeSrc('${x.id}')">Отключить</button><button class="btn btn-neutral sm" onclick="S.rm=null;renderPanel()">Отмена</button></div></div>`;
   return `<div class="srcwrap"><button class="src-opt ${on?'on':''}" role="radio" aria-checked="${on}" onclick="pickSrc('${x.id}')"><span class="src-opt-r" aria-hidden="true"></span>
    <span class="src-opt-i" aria-hidden="true">${ICS[x.type]}</span>
-   <span class="src-opt-b"><span class="src-opt-n">${x.type!=='ft'?esc(x.name):esc(SRCT[x.type].n)}</span><span class="src-opt-d">${x.ids.length} строк · ${x.names.length} лист. · ${esc(SRCT[x.type].n)}${x.type==='ft'?' · через MCP':x.type==='xl'?' · загружен '+esc(x.at||''):''}</span></span>
+   <span class="src-opt-b"><span class="src-opt-n">${x.type!=='ft'?esc(x.name):esc(SRCT[x.type].n)}</span><span class="src-opt-d">${esc(SRCT[x.type].n)}${x.type==='ft'?' · через MCP':x.type==='xl'?' · загружен '+esc(x.at||''):''}</span></span>
    <span class="src-opt-c">${used?`${used} ${plural(used,'показатель','показателя','показателей')}`:'без показателей'}</span>
 </button>
    <button class="rmx" title="Отключить источник" aria-label="Отключить «${nm(x)}»" onclick="S.rm='${x.id}';renderPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;}).join('');
+ const add=`<div class="src-add-box"><div class="src-add-h"><span class="lbl">Новый источник</span>${S.srcs.length?'<button class="rmx st" title="Закрыть" aria-label="Закрыть, не подключать" onclick="startAdding(false)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>':''}</div>
+  <div class="seg" role="radiogroup" aria-label="Тип источника">${Object.entries(SRCT).map(([k,x])=>`<button class="seg-b ${S.addType===k?'on':''}" role="radio" aria-checked="${S.addType===k}" onclick="sourceType('${k}')">${ICS[k]}${x.n}</button>`).join('')}</div>
+  ${S.addType==='xl'?`<div class="field"><span class="lbl">Файл Excel</span>
+   ${S.xlName?`<div class="xlf">${ICS.xl}<span class="xlf-n">${esc(S.xlName)}</span><button class="rmx" title="Выбрать другой файл" aria-label="Убрать файл" onclick="clearFile();renderPanel()" ${S.checking?'disabled':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><button class="btn btn-primary" style="flex:none;margin-left:auto" onclick="connectSrc()" ${S.checking?'disabled':''}>${S.checking?'Проверяю…':'Подключить'}</button></div>`
+   :`<label class="xld" ondragover="event.preventDefault();this.classList.add('ov')" ondragleave="this.classList.remove('ov')" ondrop="event.preventDefault();chooseFile(event.dataTransfer.files[0])"><input type="file" accept=".xlsx,.xlsm,.csv,.tsv" class="sr" onchange="chooseFile(this.files[0])">${ICS.xl}<span><b>Выберите файл</b> или перетащите сюда</span><span class="desc">.xlsx, .xlsm, .csv или .tsv, до 20 МБ</span></label>`}</div>`
+  :`  <div class="field"><label class="lbl" for="lnk">${S.addType==='gs'?'Ссылка на Google-таблицу':'Токен Финтабло'}</label>
+   <div style="display:flex;gap:8px"><input class="input" id="lnk" ${S.addType==='gs'?'placeholder="Вставьте ссылку"':'type="password" placeholder="Вставьте токен"'} ${S.checking?'disabled':''} onkeydown="if(event.key==='Enter')connectSrc()">
+   <button class="btn btn-primary" style="flex:none" onclick="connectSrc()" ${S.checking?'disabled':''}>${S.checking?'Проверяю…':'Подключить'}</button></div></div>`}
+  ${S.checking?'<div class="desc">Проверяю доступ и читаю листы…</div>':S.fileError?`<div class="alert warn" role="alert">${esc(S.fileError)}</div>`:''}</div>`;
  const H=(t,items,ol)=>`<div class="hint-card"><div class="hint-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01" stroke-linecap="round"/></svg><span>${t}</span></div><${ol?'ol':'ul'} class="hint-ol">${items.map(x=>`<li>${x}</li>`).join('')}</${ol?'ol':'ul'}></div>`;
+ const HINT_ACCESS=H('Как дать доступ к таблице',['В этой версии доступно подключение файлов.','В Google Таблицах выберите <b>Файл → Скачать → Microsoft Excel</b>.','Откройте вкладку Excel и подключите файл.'],1);
+ const HINT_XL=H('Как загрузить Excel',['Подойдёт выгрузка или своя таблица: ОПиУ, ДДС, Баланс — на любых листах.','Платформа прочитает видимые листы и предложит строки для показателей.','<b>Файл сам не обновляется.</b> Чтобы подтянуть новые данные, загрузите новую версию файла.'],1);
+ const HINT_FT=H('Как подключить Финтабло',['В этой версии можно загрузить выгрузку Финтабло.','Выберите Excel и подключите файл. Не вводите токен.'],1);
+ const HINT_SRC=H('Источник показателя',['<b>Свой у каждого показателя.</b> Выручку можно взять из Google Таблицы, а расходы — из Финтабло или Excel.','<b>Видно в списке показателей.</b> Источник и отчёт — в колонке «Откуда».','<b>Крестик в карточке</b> отключает источник у всех показателей, которые его используют.']);
  const sec=(title,hint,html,sub)=>`<section class="psec"><div class="pmain"><h4 class="sec-t">${title}</h4>${sub?`<div class="desc" style="margin-top:4px">${sub}</div>`:''}<div style="margin-top:12px">${html}</div></div><aside class="phint">${hint}</aside></section>`;
-
- const scope=cur?`<div class="source-scope"><select class="period" aria-label="Лист источника" onchange="setScope(this.value)"><option value="">Все листы</option>${cur.names.map((n,i)=>`<option value="${i}" ${S.scope===String(i)?'selected':''}>${esc(n)}</option>`).join('')}</select>${monthSelect()}<span class="desc">${scopedRows(cur.id).length} строк</span></div>`:''
- let body=sec(S.srcs.length?'Откуда брать данные':'Подключите источник',H('Файл для показателя',['Для каждого показателя можно выбрать свой файл.','Выберите лист или оставьте все листы этого файла.','Месяц меняет показанные суммы. Привязка действует на все периоды.']),S.srcs.length?`<div class="src-opts" role="radiogroup" aria-label="Источник данных">${list}</div><button class="btn btn-neutral src-add" onclick="document.getElementById('uploads').click()">${PLUS}Добавить файлы</button>${scope}`:dropBox())
- const done_=b.st==='ok'
+ let body=(S.note?`<div class="alert ok">${esc(S.note)}</div>`:'')+sec(S.srcs.length?'Откуда брать данные':'Подключите источник',
+  S.adding?(S.addType==='gs'?HINT_ACCESS:S.addType==='xl'?HINT_XL:HINT_FT):HINT_SRC,
+  (S.srcs.length?`<div class="src-opts" role="radiogroup" aria-label="Источник данных">${list}</div>`:'')+(S.adding?`<div style="margin-top:${S.srcs.length?12:0}px">${add}</div>`:`<button class="btn btn-neutral src-add" onclick="startAdding(true)">${PLUS}Подключить другой источник</button>`),
+  '');
+ const done_=b.st==='ok';
+ const btnC=(lbl)=>done_?'<span class="badge b-positive">Подключён</span>':`<button class="btn btn-primary" onclick="confirmP()">${lbl}</button>`;
  if(cur){
    const sel=b.rows.map(id=>ROWS[id]),sum=sumRows(b.rows),dup=b.rows.map(id=>usedBy(id,c)).filter(Boolean);
-   const prev=sel.length?`<div class="tbl"><table class="sel"><thead><tr><th>Строка</th>${MON.slice(Math.max(0,CM-5),CM+1).map(m=>`<th class="r">${m}</th>`).join('')}</tr></thead><tbody>${sel.length>1?sel.map(R=>`<tr><td>${esc(R.n)}</td>${MON.slice(Math.max(0,CM-5),CM+1).map((_,j)=>R.v[Math.max(0,CM-5)+j]).map(v=>`<td class="r num">${fmt(v)}</td>`).join('')}</tr>`).join(''):''}<tr class="sum"><td>${sel.length>1?'Сумма':esc(sel[0].n)}</td>${sum.slice(Math.max(0,CM-5),CM+1).map(v=>`<td class="r num">${fmt(v)}</td>`).join('')}</tr></tbody></table></div>
+   const prev=sel.length?`<div class="tbl"><table class="sel"><thead><tr><th>Строка</th>${MON.slice(-6).map(m=>`<th class="r">${m}</th>`).join('')}</tr></thead><tbody>${sel.length>1?sel.map(R=>`<tr><td>${esc(R.n)}</td>${MON.slice(-6).map((_,j)=>R.v[Math.max(0,MON.length-6)+j]).map(v=>`<td class="r num">${fmt(v)}</td>`).join('')}</tr>`).join(''):''}<tr class="sum"><td>${sel.length>1?'Сумма':esc(sel[0].n)}</td>${sum.slice(-6).map(v=>`<td class="r num">${fmt(v)}</td>`).join('')}</tr></tbody></table></div>
     ${dup.length?`<div class="warnline" style="margin-top:6px">Строка уже входит в «${esc(NAME[dup[0]])}»: сумма посчитается дважды.</div>`:''}`:'';
    if(S.ai){
     if(!S.dl||S.dl.c!==c||S.dl.src!==b.src)dlStart(c);
     const sel2=b.rows.map(id=>ROWS[id]);
-    body+=(sec(`<span>Какие строки взять</span>${AITG()}`,dlRes('')+(S.dl.inspect?'<button style="margin-top:12px" class="btn btn-neutral sm" onclick="inspectAI()">Запрос и ответ API</button>':''),dlHTML(),'')).replace('<section class="psec">','<section class="psec ai">');
+    body+=(sec(`<span>Какие строки взять</span>${AITG()}`,dlRes(''),dlHTML(),'')).replace('<section class="psec">','<section class="psec ai">');
    }
+   else if(b.sug&&!S.pick&&sel.length){
+    body+=sec(`<span>Предлагаем</span>${AITG()}`,H('Проверьте предложение',['<b>Платформа нашла строку</b> с похожим названием.','<b>Цифры верные</b> — нажмите «Подтвердить».','<b>Строка не та</b> или показатель собирается из нескольких строк — выберите строки сами.']),
+     `<div class="sug">${sel.map(R=>`<div class="sg-r"><span class="nm">${esc(R.n)}<span class="where">Лист «${esc(R.sheet)}»${R.r?` · строка ${R.r}`:''}${R.kids.length?` · группа, ${R.kids.length} ${plural(R.kids.length,'строка','строки','строк')}`:''}</span></span><span class="num">${fmt(R.v[CM])}</span></div>`).join('')}<div class="row" style="margin-top:12px"><button class="btn btn-neutral sm" onclick="S.pick=true;renderPanel()">Выбрать другие строки</button></div></div>`);
+    body+=sec('Получится',H('Что попадёт в канон',['Канон собираем за последний месяц в источнике.','Предыдущие месяцы показаны для сверки.']),prev);}
    else{
-    const q=S.q.trim().toLowerCase(),L=scopedRows(b.src).filter(R=>(!q||R.n.toLowerCase().includes(q)));
-    const items=L.slice(0,1000).map(R=>{const on=b.rows.includes(R.id),blk=R.parent&&b.rows.includes(R.parent),other=usedBy(R.id,c);
-     return `<label class="it ${R.parent?'child':''} ${blk?'ing':''}">${blk?'<span class="cbsp" aria-hidden="true"></span>':`<input type="checkbox" class="cb" ${on?'checked':''} onchange="toggleRow('${R.id}')">`}<span class="nm">${esc(R.n)}<span class="where">${blk?'входит в группу «'+esc(ROWS[R.parent].n)+'» · ':''}${esc(R.sheet)} · ${REPN[R.t]}${R.r?` · строка ${R.r}`:''}${R.kids.length?` · группа, ${R.kids.length} ${plural(R.kids.length,'строка','строки','строк')}`:''}${other?` · уже в «${esc(NAME[other])}»`:''}</span></span><span class="num desc">${fmt(R.v[CM])}</span></label>`;}).join('')||`<div class="it nf"><span class="nm">Ничего не нашлось${q?` по «${esc(S.q)}»`:''}. Опишите строку словами — ИИ поищет по смыслу во всех листах.</span><button class="btn btn-secondary sm" onclick="aiOn(true)">Спросить ИИ</button></div>`;
-    body+=sec(`<span>Строки из источника</span>${AITG()}`,H('Как выбрать строки',['<b>Найдите поиском</b> и отметьте галочками.','<b>Несколько строк</b> — показатель будет их суммой.','Не отмечайте итог вместе с его составляющими.','<b>Ищем в выбранных листах</b> источника сразу. Под строкой видно, с какого она листа.']),
-     `${!b.rows.length&&!q?`<div class="nfai"><span>Выберите строки или попросите ИИ подобрать их для этого показателя.</span><button class="btn btn-secondary sm" onclick="aiOn(true)">Спросить ИИ</button></div>`:''}<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><input class="input" id="q" placeholder="Название строки" value="${esc(S.q)}" oninput="S.q=this.value;renderPanel();const e=document.getElementById('q');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div><div class="list">${L.length>1000?'<div class="desc">Показаны первые 1000 строк. Уточните поиск.</div>':''}${items}</div>`);
-    if(sel.length)body+=sec('Получится',H('Что попадёт в канон',['Суммы за выбранный месяц и до пяти предыдущих.','Проверьте знак расходов в файле.']),prev);}
-}
+    const q=S.q.trim().toLowerCase(),L=sourceRows(cur.id).filter(R=>!q||R.n.toLowerCase().includes(q)||R.sheet.toLowerCase().includes(q));
+    const items=L.map(R=>{const on=b.rows.includes(R.id),blk=R.parent&&b.rows.includes(R.parent),other=usedBy(R.id,c);
+     return `<label class="it ${R.parent?'child':''} ${blk?'ing':''}">${blk?'<span class="cbsp" aria-hidden="true"></span>':`<input type="checkbox" class="cb" ${on?'checked':''} onchange="toggleRow('${R.id}')">`}<span class="nm">${esc(R.n)}<span class="where">${blk?'входит в группу «'+esc(ROWS[R.parent].n)+'» · ':''}${esc(R.sheet)}${R.r?` · строка ${R.r}`:''}${R.kids.length?` · группа, ${R.kids.length} ${plural(R.kids.length,'строка','строки','строк')}`:''}${other?` · уже в «${esc(NAME[other])}»`:''}</span></span><span class="num desc">${fmt(R.v[CM])}</span></label>`;}).join('')||`<div class="it nf"><span class="nm">Ничего не нашлось${q?` по «${esc(S.q)}»`:''}. Опишите строку словами — ИИ поищет по смыслу во всех листах.</span><button class="btn btn-secondary sm" onclick="aiOn(true)">Спросить ИИ</button></div>`;
+    body+=sec(`<span>Строки из источника</span>${AITG()}`,H('Как выбрать строки',['<b>Найдите поиском</b> и отметьте галочками.','<b>Несколько строк</b> — показатель будет их суммой.','<b>Группа</b> берётся вместе со всеми вложенными строками.','<b>Ищем во всех листах</b> источника сразу. Под строкой видно, с какого она листа.']),
+     `${!b.rows.length&&!q?`<div class="nfai"><span>Платформа не нашла подходящую строку сама. Найдите поиском или спросите ИИ — он поищет по смыслу и объяснит выбор.</span><button class="btn btn-secondary sm" onclick="aiOn(true)">Спросить ИИ</button></div>`:''}<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><input class="input" id="q" placeholder="Название строки" value="${esc(S.q)}" oninput="S.q=this.value;renderPanel();const e=document.getElementById('q');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div><div class="list">${items}</div>`);
+    if(sel.length)body+=sec('Получится',H('Что попадёт в канон',['Канон собираем за последний месяц в источнике.','Предыдущие месяцы показаны для сверки.']),prev);}
+ }
  el.innerHTML=`<div class="scrim" onclick="closeP()"></div><aside class="panel" role="dialog" aria-label="${esc(NAME[c])}">
   <div class="p-head"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="desc">${REPN[t]}${isDet(c)?` · детализация «${esc(NAME[PAR(c)])}»`:''}</div>${isDet(c)?`<input class="dname" aria-label="Название статьи" placeholder="Название статьи, например «Выручка опт»" value="${esc(NAME[c])}" oninput="setDN('${c}',this.value)">`:`<h3>${esc(NAME[c])}</h3>`}<div class="ph-st">${badge(c)}</div></div><div class="row" style="flex:none;flex-wrap:nowrap"><button class="x" aria-label="Закрыть" onclick="closeP()">×</button></div></div></div>
-  <div class="p-body" id="pbody">${body}</div>${S.ai&&S.dl&&cur&&cur.data?`<div class="p-chat">${dlComposer()}</div>`:''}${cur&&cur.data&&b.rows.length?`<div class="p-foot"><span class="desc">Получится за ${CML().toLowerCase()}</span><span class="num pf-v">${fmt(sumRows(b.rows)[CM])}</span><span class="sp"></span>${done_?'<span class="badge b-positive">Подключён</span>':`<button class="btn btn-primary" ${S.ai&&S.dl?.typing?"disabled":""} onclick="confirmP()">Подтвердить</button>`}</div>`:''}</aside>`;}
+  <div class="p-body" id="pbody">${body}</div>${S.ai&&S.dl&&cur&&cur.data?`<div class="p-chat">${dlComposer()}</div>`:''}${cur&&cur.data&&b.rows.length?`<div class="p-foot"><span class="desc">Получится за ${CML().toLowerCase()}</span><span class="num pf-v">${fmt(sumRows(b.rows)[CM])}</span><span class="sp"></span>${done_?'<span class="badge b-positive">Подключён</span>':'<button class="btn btn-primary" onclick="confirmP()">Подтвердить</button>'}</div>`:''}</aside>`;}
 
-function curSheetCode(id,sheet){return SRC(id).names.indexOf(sheet)+1}
-function scopedRows(id){
- const src=SRC(id),name=src&&S.scope!==''?src.names[Number(S.scope)]:null
- return sourceRows(id).filter(r=>!name||r.sheet===name)
-}
-function setScope(value){
- S.scope=value;S.dl=null;S.ai=false;S.q='';renderPanel()
-}
 function renderMain(){
  $('#main').innerHTML=S.view==='empty'?vEmpty():vCanon1()
  $('#nav').style.display='none'
  const ok=cnt(b=>b.st==='ok');$('#pillDot').className='dot'+(S.srcs.length?'':' warn');$('#pillText').textContent=S.srcs.length?`Источников ${S.srcs.length} · подключено ${ok} из ${ALL.length}`:'Источники не подключены';}
 
-function render(){renderMain();renderPanel()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.panel&&!modal().open)closeP()})
-modal().addEventListener('cancel',e=>{if(loading)e.preventDefault();else batch=[]})
-Object.assign(window,{S,selRow,grpTog,edCell1,setDN,addDet,rmDet,togExp,edCell,edKey,edSave,goResult,removeSrc,openInd,closeP,pickSrc,toggleRow,confirmP,setNa,render,renderPanel,unConf,doConf,inspectAI,setupAI,probe,readFiles,changeMonth,resetSession,manageFiles,disconnect,stepPreview,showFile,setSheet,batchToggle,setOption,cancelFiles,finishImport,setScope,dlToggle,dlChip,dlSend,aiOn})
+function render(){renderMain();renderPanel();renderDemo()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.panel)closeP()})
+Object.assign(window,{S,selRow,grpTog,edCell1,setDN,addDet,rmDet,togExp,edCell,edKey,edSave,goResult,removeSrc,openInd,closeP,pickSrc,toggleRow,confirmP,setNa,render,renderPanel,unConf,doConf,chooseFile,clearFile,sourceType,startAdding,connectSrc,dlToggle,dlChip,dlSend,aiOn,demoReset,demoNew,demoFill,renderDemo})
 render();
 }
 </script>
